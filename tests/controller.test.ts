@@ -373,10 +373,10 @@ describe('controller', () => {
     expect(screen.getByText('Only localhost and loopback addresses are accepted.')).toBeTruthy();
     await fireEvent.change(project, { target: { value: 'cubby' } });
     expect((screen.getByLabelText('Base URL') as HTMLInputElement).value).toBe(
-      'http://127.0.0.1:5174',
+      'http://127.0.0.1:5173',
     );
     expect(
-      screen.getByText('Cubby QA: use 127.0.0.1:5174 with a verified household seed.'),
+      screen.getByText('Cubby QA: use 127.0.0.1:5173 with a verified household seed.'),
     ).toBeTruthy();
     view.unmount();
     storageGetMock.mockResolvedValueOnce({

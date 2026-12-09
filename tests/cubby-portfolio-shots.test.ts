@@ -14,6 +14,7 @@ const caseStudyShots = [
   'limits',
   'screentimer',
   'enrichment',
+  'schedule',
   'gym-workout',
   'illness',
   'sleep',
@@ -24,20 +25,12 @@ const caseStudyShots = [
   'stock',
   'market',
   'finance',
+  'vouchers',
   'growing-up',
-  'journal-recap',
+  'feed',
 ];
 
-const appCoverageShots = [
-  'gym-exercise',
-  'moments',
-  'schedule',
-  'timeline',
-  'calendar',
-  'household',
-  'track',
-  'apps',
-];
+const appCoverageShots = ['gym-exercise', 'timeline', 'calendar', 'household', 'track', 'apps'];
 
 const shotOrder = [...caseStudyShots, ...appCoverageShots];
 
@@ -61,7 +54,7 @@ describe('Cubby shot curation', () => {
 
   it('does not bring back retired shots or removed Cubby features', () => {
     const ids = cubbyShots.map((shot) => shot.id);
-    for (const retired of ['market-scan', 'gym', 'coffee-brews', 'travel']) {
+    for (const retired of ['market-scan', 'gym', 'coffee-brews', 'travel', 'journal-recap']) {
       expect(ids).not.toContain(retired);
     }
   });

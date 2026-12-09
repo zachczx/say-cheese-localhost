@@ -39,7 +39,7 @@ Say Cheese Localhost is a focused capture controller for local applications: pro
 - Captures support ordered readiness checks and declarative actions, bounded timeouts, continue-on-error, retry, stop, and reliable debugger cleanup.
 - Captures bypass service workers, pin the timezone to Asia/Singapore, disable motion and caret rendering, and preserve manual framing; only batch preparation resets scroll.
 - No production databases, production authentication cookies, automatic repository writes, native messaging, video capture, or screenshot comparison infrastructure.
-- Cubby defaults to its synthetic QA server on 127.0.0.1:5174. The user verifies its seed before capture; automated preflight is not required for this manual workflow.
+- Cubby defaults to its synthetic QA server on 127.0.0.1:5173. The user verifies its seed before capture; automated preflight is not required for this manual workflow.
 - Cubby QA serves seeded photos locally. Generic request replacements remain available for profiles that need them.
 
 ## Brand Commitments
