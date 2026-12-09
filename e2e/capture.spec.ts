@@ -79,9 +79,28 @@ test('manual preparation captures each shot and moves on by itself', async ({ co
     { width: 1290, height: 2796 },
     { width: 1290, height: 2796 },
   ]);
-  // Every capture shows the fully painted page, not a repeated top band.
-  const pixels = await savedPixels(controller, cardX, cardY);
-  expect(pixels.map(isCardWhite)).toEqual([true, true]);
+  // Every capture shows the fully painted page, not a repeated top band. The
+  // details shot opens framed on its first card, which then sits near the top.
+  const [overview] = await savedPixels(controller, cardX, cardY);
+  const [, details] = await savedPixels(controller, cardX, 120);
+  expect([isCardWhite(overview!), isCardWhite(details!)]).toEqual([true, true]);
+});
+
+test('manual preparation opens a shot already framed below the fixed bar', async ({
+  context,
+  controller,
+}) => {
+  await controller.getByRole('checkbox', { name: 'Select Fixture overview' }).uncheck();
+  await controller.getByRole('button', { name: 'Open 1 shot' }).click();
+  await expect(controller.getByRole('button', { name: 'Capture current view' })).toBeVisible({
+    timeout: 60_000,
+  });
+  const page = context.pages().find((candidate) => candidate.url().includes('state=details'));
+  // The fixture's fixed bar is 44px tall, and the scroll leaves a 12px gap under it.
+  const top = await page!.evaluate(
+    () => document.querySelector('#details-title')!.getBoundingClientRect().top,
+  );
+  expect(Math.abs(top - 56)).toBeLessThanOrEqual(2);
 });
 
 test('manual preparation can skip every shot', async ({ controller }) => {

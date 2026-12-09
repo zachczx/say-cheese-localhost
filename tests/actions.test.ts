@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { runActions, type ActionDriver } from '../src/capture/actions';
+import { normalizeText, runActions, type ActionDriver } from '../src/capture/actions';
 
 function driver(): ActionDriver {
   return {
-    waitForSelector: vi.fn().mockResolvedValue(undefined),
+    waitFor: vi.fn().mockResolvedValue(undefined),
     click: vi.fn().mockResolvedValue(undefined),
     selectIndex: vi.fn().mockResolvedValue(undefined),
     scrollTo: vi.fn().mockResolvedValue(undefined),
@@ -29,6 +29,38 @@ describe('runActions', () => {
       mockDriver,
     );
     expect(calls).toEqual(['click', 'select', 'scroll']);
+  });
+
+  it('passes a text target through and names it in failures', async () => {
+    const mockDriver = driver();
+    vi.mocked(mockDriver.scrollTo).mockRejectedValue(
+      new Error('No visible element has this text.'),
+    );
+    await expect(
+      runActions([{ type: 'scroll-to', text: '  Ready   to use ' }], mockDriver),
+    ).rejects.toThrow('Action 1 (scroll-to) failed. Text: "Ready to use". No visible element');
+    expect(mockDriver.scrollTo).toHaveBeenCalledWith(
+      { type: 'scroll-to', text: '  Ready   to use ' },
+      undefined,
+    );
+  });
+
+  it('returns the warnings a scroll raises and keeps going', async () => {
+    const mockDriver = driver();
+    vi.mocked(mockDriver.scrollTo).mockResolvedValueOnce('The page is too short.');
+    const warnings = await runActions(
+      [
+        { type: 'scroll-to', text: 'Recent' },
+        { type: 'click', text: 'Start' },
+      ],
+      mockDriver,
+    );
+    expect(warnings).toEqual(['The page is too short.']);
+    expect(mockDriver.click).toHaveBeenCalledOnce();
+  });
+
+  it('collapses whitespace in target text', () => {
+    expect(normalizeText('\n Ready\t to   use \n')).toBe('Ready to use');
   });
 
   it('adds the action and selector to failures', async () => {

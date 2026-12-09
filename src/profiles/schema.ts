@@ -16,11 +16,20 @@ export type ReadyCondition =
   | { type: 'selector'; selector: string; timeoutMs?: number }
   | { type: 'url'; pattern: string; timeoutMs?: number };
 
+/**
+ * Finds an element by CSS selector, by its visible text, or both. Text matches
+ * exactly after whitespace is collapsed; a selector with text narrows the search.
+ */
+export interface ElementTarget {
+  selector?: string;
+  text?: string;
+}
+
 export type CaptureAction =
-  | { type: 'wait-for-selector'; selector: string; timeoutMs?: number }
-  | { type: 'click'; selector: string }
+  | ({ type: 'wait-for-selector'; timeoutMs?: number } & ElementTarget)
+  | ({ type: 'click' } & ElementTarget)
   | { type: 'select-index'; selector: string; index: number }
-  | { type: 'scroll-to'; selector: string; topOffset?: number }
+  | ({ type: 'scroll-to'; topOffset?: number } & ElementTarget)
   | { type: 'wait-for-url'; pattern: string; timeoutMs?: number }
   | { type: 'delay'; milliseconds: number };
 
@@ -103,6 +112,12 @@ const actionTypes = new Set<CaptureAction['type']>([
   'wait-for-url',
   'delay',
 ]);
+const targetActionTypes = new Set<CaptureAction['type']>([
+  'wait-for-selector',
+  'click',
+  'scroll-to',
+]);
+const MAX_TARGET_TEXT_LENGTH = 200;
 const readyTypes = new Set<ReadyCondition['type']>(['selector', 'url']);
 const captureModes = new Set<CaptureMode>(['viewport', 'full-page', 'element']);
 
@@ -208,6 +223,22 @@ export function validateProfile(
     for (const action of shot.actions ?? []) {
       if ('timeoutMs' in action && !isOptionalPositive(action.timeoutMs)) {
         errors.push(`Shot "${shot.id}" has a non-positive action timeout.`);
+      }
+      if (targetActionTypes.has(action.type) && 'text' in action && action.text !== undefined) {
+        const text = action.text.replace(/\s+/g, ' ').trim();
+        if (!text || text.length > MAX_TARGET_TEXT_LENGTH) {
+          errors.push(
+            `Shot "${shot.id}" has action text that is empty or over ${MAX_TARGET_TEXT_LENGTH} characters.`,
+          );
+        }
+      }
+      if (
+        'selector' in action &&
+        action.selector !== undefined &&
+        !action.selector.trim() &&
+        action.type !== 'select-index'
+      ) {
+        errors.push(`Shot "${shot.id}" has an empty action selector.`);
       }
       if (action.type === 'select-index' && (!Number.isInteger(action.index) || action.index < 0)) {
         errors.push(`Shot "${shot.id}" has an invalid select index.`);
@@ -356,6 +387,18 @@ function validateShotShape(shot: unknown, index: number): string[] {
           errors.push(`${label} uses an unsupported type${type}.`);
         } else if (action.type === 'wait-for-url') {
           if (typeof action.pattern !== 'string') errors.push(`${label} needs a "pattern" string.`);
+        } else if (targetActionTypes.has(action.type as CaptureAction['type'])) {
+          const hasSelector = action.selector !== undefined;
+          const hasText = action.text !== undefined;
+          if (!hasSelector && !hasText) {
+            errors.push(`${label} needs a "selector" or "text" string.`);
+          }
+          if (hasSelector && typeof action.selector !== 'string') {
+            errors.push(`${label} "selector" must be a string.`);
+          }
+          if (hasText && typeof action.text !== 'string') {
+            errors.push(`${label} "text" must be a string.`);
+          }
         } else if (action.type !== 'delay' && typeof action.selector !== 'string') {
           errors.push(`${label} needs a "selector" string.`);
         }

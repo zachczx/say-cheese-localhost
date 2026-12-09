@@ -359,13 +359,56 @@ async function openShot(
   await applyPageZoom(context.tabId, options.pageZoomPercent);
   if (options.onManualReady) {
     await settleBeforeManualPreparation(tracker, session, signal, timeouts.networkQuietMs);
+    if (hasFraming(shot)) await frameForManualPreparation(context, shot, location, signal);
     return;
   }
   update(options, shot, 'preparing', location.url);
   await tracker.waitForQuiet(signal, undefined, timeouts.networkQuietMs);
+  await frameShot(context, shot, signal);
+}
+
+function hasFraming(shot: Shot): boolean {
+  return (shot.ready?.length ?? 0) > 0 || (shot.actions?.length ?? 0) > 0;
+}
+
+/** Runs the shot's readiness checks and actions, and shows any framing warnings. */
+async function frameShot(context: JobContext, shot: Shot, signal: AbortSignal): Promise<void> {
+  const { session, diagnostics } = context;
   await prepareDocument(session, signal);
   await waitForReadyConditions(session, shot.ready ?? [], signal);
-  await runActions(shot.actions ?? [], createCdpActionDriver(session, signal), { signal });
+  const warnings = await runActions(shot.actions ?? [], createCdpActionDriver(session, signal), {
+    signal,
+  });
+  for (const warning of warnings) diagnostics.note(warning);
+}
+
+/**
+ * Frames the shot before handing it to the user, so most shots only need a
+ * look. A failed step leaves the page as it is and says so: the user can still
+ * frame it by hand, which is what manual preparation is for.
+ */
+async function frameForManualPreparation(
+  context: JobContext,
+  shot: Shot,
+  location: ShotLocation,
+  signal: AbortSignal,
+): Promise<void> {
+  update(context.options, shot, 'preparing', location.url);
+  try {
+    await frameShot(context, shot, signal);
+  } catch (error) {
+    if (signal.aborted || isAbortError(error)) throw error;
+    const message = error instanceof Error ? error.message : String(error);
+    context.diagnostics.note(
+      `Couldn't frame this shot automatically. ${message} Frame it by hand.`,
+    );
+  }
+  try {
+    location.url = await evaluate<string>(context.session, 'location.href');
+    await waitForPaint(context.session);
+  } catch (error) {
+    if (signal.aborted || isAbortError(error)) throw error;
+  }
 }
 
 /**

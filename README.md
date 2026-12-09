@@ -112,7 +112,7 @@ how many.
 The build fails with the manifest path and every problem if a profile is invalid or reuses
 another profile's `id`. Each build also copies the manifests to `dist/profiles/<folder>/`.
 [`docs/profiles.md`](docs/profiles.md) documents every field, including timeouts, readiness
-conditions, and batch actions. A profile may keep its own `README.md` beside its manifest.
+conditions, and framing actions. A profile may keep its own `README.md` beside its manifest.
 
 ## Profile safety
 
@@ -128,7 +128,7 @@ Bundled replacement assets belong under `public/profiles/<profile>/assets/`; Vit
 
 ## Capture lifecycle
 
-Every job creates a dedicated Chrome window, applies viewport, native tab zoom, and timezone emulation, and processes shots in order. The timezone comes from the profile and defaults to Asia/Singapore. **Color scheme** can force light or dark `prefers-color-scheme`, so a light and dark pair can be captured as two runs. Native zoom accepts exact values such as 220% even when the browser's zoom menu skips them. **Prepare each shot manually** is on by default. Navigate, expand sections, and scroll in the capture window, then return to the controller and choose **Capture current view**. Before showing the capture controls, the job lets each page settle: local requests go quiet for half a second, up to five seconds, and Chrome paints a frame. Retakes preserve that view. Human preparation has no deadline; navigation and capture operations have bounded deadlines. Stop or closing the target ends the session and cleans up the debugger.
+Every job creates a dedicated Chrome window, applies viewport, native tab zoom, and timezone emulation, and processes shots in order. The timezone comes from the profile and defaults to Asia/Singapore. **Color scheme** can force light or dark `prefers-color-scheme`, so a light and dark pair can be captured as two runs. Native zoom accepts exact values such as 220% even when the browser's zoom menu skips them. **Prepare each shot manually** is on by default. Before showing the capture controls, the job lets each page settle: local requests go quiet for half a second, up to five seconds, and Chrome paints a frame. It then runs the shot's actions, so a profile can open the shot already scrolled to a section or with a record open. Adjust the view in the capture window if needed, then return to the controller and choose **Capture current view**. If an action fails, the controller says so and leaves the framing to you. Retakes preserve that view. Human preparation has no deadline; navigation and capture operations have bounded deadlines. Stop or closing the target ends the session and cleans up the debugger.
 
 Profiles can tune those deadlines with an optional `timeouts` object. See
 [`docs/profiles.md`](docs/profiles.md#timeouts) for the fields and defaults.
@@ -144,7 +144,7 @@ shot, press the capture shortcut in the capture window to capture without switch
 suggests **Alt+Shift+C** but leaves it unassigned if it conflicts. Set or change it at
 `chrome://extensions/shortcuts`. The preparation panel shows the active shortcut when one is set.
 
-Turn off manual preparation to use the existing batch route/actions flow. Only batch preparation sweeps the document and resets scroll. Manual capture checks images in the capture area without moving the page. Failed images block saving; page exceptions and failed local API requests appear as warnings for human review. A saved image still needs visual inspection.
+Turn off manual preparation to capture every shot without stopping. Actions frame each shot the same way, and a failed action fails that shot. Manual capture checks images in the capture area without moving the page. Failed images block saving; page exceptions and failed local API requests appear as warnings for human review. A saved image still needs visual inspection.
 
 Enable **Capture full page** to sweep lazy content, restore the prepared scroll position, and capture the complete document as one continuous WebP. Full-page output keeps the selected viewport width and has a variable height based on the rendered document.
 

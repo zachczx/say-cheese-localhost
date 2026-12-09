@@ -23,20 +23,47 @@ and name the manifest. `src/profiles/demo/manifest.json` is a small working exam
 
 ## Shot fields
 
-| Field              | Required | Description                                                                                                         |
-| ------------------ | -------- | ------------------------------------------------------------------------------------------------------------------- |
-| `id`               | Yes      | Unique within the profile, compared case-insensitively.                                                             |
-| `label`            | Yes      | Name shown in the shot queue.                                                                                       |
-| `path`             | Yes      | Same-origin absolute path, for example `/app/tasks?view=week`.                                                      |
-| `filename`         | Yes      | Output file name ending in `.webp`, unique within the profile. No folders.                                          |
-| `enabledByDefault` | Yes      | Whether the shot starts selected.                                                                                   |
-| `preparation`      | No       | Hint shown while the user prepares the shot manually.                                                               |
-| `ready`            | No       | Batch mode only. Conditions to wait for: `selector` or `url` (with `*` wildcards).                                  |
-| `actions`          | No       | Batch mode only. Ordered steps: `wait-for-selector`, `click`, `select-index`, `scroll-to`, `wait-for-url`, `delay`. |
-| `capture`          | No       | `mode` of `viewport`, `full-page`, or `element` (with `selector`), and `captureBeyondViewport`.                     |
-| `settleMs`         | No       | Batch mode only. Extra delay before capturing.                                                                      |
+| Field              | Required | Description                                                                                                                                     |
+| ------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`               | Yes      | Unique within the profile, compared case-insensitively.                                                                                         |
+| `label`            | Yes      | Name shown in the shot queue.                                                                                                                   |
+| `path`             | Yes      | Same-origin absolute path, for example `/app/tasks?view=week`.                                                                                  |
+| `filename`         | Yes      | Output file name ending in `.webp`, unique within the profile. No folders.                                                                      |
+| `enabledByDefault` | Yes      | Whether the shot starts selected.                                                                                                               |
+| `preparation`      | No       | Hint shown while the user prepares the shot manually.                                                                                           |
+| `ready`            | No       | Conditions to wait for before the actions: `selector` or `url` (with `*` wildcards).                                                            |
+| `actions`          | No       | Ordered steps that frame the shot: `wait-for-selector`, `click`, `select-index`, `scroll-to`, `wait-for-url`, `delay`. See [Actions](#actions). |
+| `capture`          | No       | `mode` of `viewport`, `full-page`, or `element` (with `selector`), and `captureBeyondViewport`.                                                 |
+| `settleMs`         | No       | Batch mode only. Extra delay before capturing.                                                                                                  |
 
 Profiles cannot run arbitrary JavaScript. Actions are limited to the declarative list above.
+
+## Actions
+
+Actions run before every capture, in both modes. With **Prepare each shot manually** on, the
+shot opens already framed, so you only adjust it when something looks wrong. If a step fails
+there, the controller says which one and leaves the page for you to frame by hand. In batch
+mode a failed step fails the shot.
+
+`wait-for-selector`, `click` and `scroll-to` find their element with `selector`, `text` or both:
+
+- `selector` alone uses the first element the CSS selector matches.
+- `text` matches an element whose visible text is exactly this, with runs of whitespace treated
+  as one space. When a heading and the text inside it both match, the innermost element is
+  used. Text that matches more than one separate element is an error rather than a guess, so
+  add a `selector` to narrow the search.
+- A `click` found by `text` clicks the link, button or label that holds the text.
+
+`scroll-to` brings the element to the top of the viewport, 12px below any fixed or sticky
+header, which it measures after scrolling. Set `topOffset` to use a fixed distance instead. If
+the page is too short to bring the element to the top, the capture goes ahead with a warning.
+
+```json
+"actions": [
+  { "type": "wait-for-selector", "text": "Ready to use" },
+  { "type": "scroll-to", "text": "Ready to use" }
+]
+```
 
 ## Timeouts
 
