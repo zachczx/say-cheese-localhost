@@ -1,6 +1,6 @@
 # Cubby profile
 
-This profile covers Cubby's main screens. The 18 that the refreshed case study uses start
+This profile covers Cubby's main screens. The 20 that the case study uses start
 selected, and the rest start cleared. Use it only against
 Cubby's synthetic, manually verified QA environment. Say Cheese Localhost does not start the app
 or seed its database.
@@ -9,21 +9,19 @@ or seed its database.
 
 In `A:\cubby`, configure a disposable **screenshot QA database** in `.env.test.local`. Keep it
 separate from the integration test database, because integration tests reset their database.
-Then run these commands explicitly:
+Then start the app:
 
 ```powershell
-just seed-test-db
-just verify-test-db
-just dev-test
+just dev
 ```
 
-`seed-test-db` wipes the configured test database. Run it only when you intend to rebuild that
-disposable QA dataset. `verify-test-db` is read-only. If the seed is missing, prepare the
-database before capturing.
+`just dev` wipes and reseeds that database on every start, so seeded dates stay relative to
+today. Use `just dev keep` to start without wiping it. `just verify-test-db` checks the seed and
+is read-only.
 
 ## Capture
 
-Select **Cubby** in Say Cheese. Its default base URL is `http://127.0.0.1:5174`, and a
+Select **Cubby** in Say Cheese. Its default base URL is `http://127.0.0.1:5173`, and a
 customized URL is kept per profile. Confirm the synthetic household in the app before
 capturing. Localhost alone does not prove an application uses safe data, and this profile does
 not run an automated QA preflight.
@@ -48,21 +46,21 @@ others start cleared.
 4. `limits` — `/app/limits` — case study
 5. `screentimer` — `/app/screentimer`, with a saved timer running — case study
 6. `enrichment` — `/app/enrichment` — case study
-7. `gym-workout` — `/app/workouts`, then open the latest workout — case study
-8. `illness` — `/app/illness`, then open the active episode — case study
-9. `sleep` — `/app/sleep` — case study
-10. `coffee` — `/app/coffee` — case study
-11. `meals` — `/app/meals` — case study
-12. `jobs` — `/app/jobs` — case study
-13. `expiry` — `/app/expiry` — case study
-14. `stock` — `/app/stock` — case study
-15. `market` — `/app/market` — case study
-16. `finance` — `/app/finance` — case study
-17. `growing-up` — `/app/growing-up` — case study
-18. `journal-recap` — `/app/journal/recap` — case study
-19. `gym-exercise` — `/app/workouts/stats/exercises`, then open an exercise
-20. `moments` — `/app/journal/moments`
-21. `schedule` — `/app/schedule`
+7. `schedule` — `/app/schedule` — case study
+8. `gym-workout` — `/app/workouts`, then open the latest workout — case study
+9. `illness` — `/app/illness`, then open the active episode — case study
+10. `sleep` — `/app/sleep` — case study
+11. `coffee` — `/app/coffee` — case study
+12. `meals` — `/app/meals` — case study
+13. `jobs` — `/app/jobs` — case study
+14. `expiry` — `/app/expiry` — case study
+15. `stock` — `/app/stock` — case study
+16. `market` — `/app/market` — case study
+17. `finance` — `/app/finance` — case study
+18. `vouchers` — `/app/finance/benefits` — case study
+19. `growing-up` — `/app/growing-up` — case study
+20. `feed` — `/app/journal/moments` — case study
+21. `gym-exercise` — `/app/workouts/stats/exercises`, then open an exercise
 22. `timeline` — `/app/timeline`
 23. `calendar` — `/app/calendar`
 24. `household` — `/app/household`
@@ -73,7 +71,13 @@ Files use the project-prefixed sequence `cubby-01-dashboard.webp` through `cubby
 so their order and source stay clear outside the output folder. The case study stores them
 without the prefix, for example `dashboard.webp`, so rename them when copying them over.
 The `gym-*` IDs and file names predate Cubby's rename to Workouts. They are kept so saved
-selections still line up. Travel left Cubby in October 2026, so it has no shot.
+selections still line up. Travel left Cubby in October 2026, so it has no shot. Recap has none
+either, because the Feed takes its place in the case study. The Feed keeps its older
+`/app/journal/moments` route.
+
+The seeded vouchers are real Singapore ones with real dates. Capture `vouchers` before
+31 December 2026, while two of them still show as expiring soon.
+
 `tests/cubby-portfolio-shots.test.ts` fails if the manifest drifts from this list.
 
 The Home evolution archives at `/app/labs/home-evolution/*` are not included. The case study

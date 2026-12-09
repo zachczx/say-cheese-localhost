@@ -2,8 +2,8 @@
   "id": "cubby",
   "label": "Cubby",
   "order": 10,
-  "defaultBaseUrl": "http://127.0.0.1:5174",
-  "baseUrlHint": "Cubby QA: use 127.0.0.1:5174 with a verified household seed.",
+  "defaultBaseUrl": "http://127.0.0.1:5173",
+  "baseUrlHint": "Cubby QA: use 127.0.0.1:5173 with a verified household seed.",
   "outputDirectory": "say-cheese-localhost/cubby",
   "defaultViewport": "phone",
   "shots": [
@@ -62,10 +62,17 @@
       "enabledByDefault": true
     },
     {
+      "id": "schedule",
+      "label": "Schedule",
+      "path": "/app/schedule",
+      "filename": "cubby-07-schedule.webp",
+      "enabledByDefault": true
+    },
+    {
       "id": "gym-workout",
       "label": "Workout",
       "path": "/app/workouts",
-      "filename": "cubby-07-gym-workout.webp",
+      "filename": "cubby-08-gym-workout.webp",
       "enabledByDefault": true,
       "preparation": "Open the latest workout so its sets show, then adjust the scroll position."
     },
@@ -73,7 +80,7 @@
       "id": "illness",
       "label": "Illness",
       "path": "/app/illness",
-      "filename": "cubby-08-illness.webp",
+      "filename": "cubby-09-illness.webp",
       "enabledByDefault": true,
       "preparation": "Open the active Common cold episode so its temperatures and doses show."
     },
@@ -81,93 +88,86 @@
       "id": "sleep",
       "label": "Sleep",
       "path": "/app/sleep",
-      "filename": "cubby-09-sleep.webp",
+      "filename": "cubby-10-sleep.webp",
       "enabledByDefault": true
     },
     {
       "id": "coffee",
       "label": "Coffee",
       "path": "/app/coffee",
-      "filename": "cubby-10-coffee.webp",
+      "filename": "cubby-11-coffee.webp",
       "enabledByDefault": true
     },
     {
       "id": "meals",
       "label": "Meals",
       "path": "/app/meals",
-      "filename": "cubby-11-meals.webp",
+      "filename": "cubby-12-meals.webp",
       "enabledByDefault": true
     },
     {
       "id": "jobs",
       "label": "Jobs",
       "path": "/app/jobs",
-      "filename": "cubby-12-jobs.webp",
+      "filename": "cubby-13-jobs.webp",
       "enabledByDefault": true
     },
     {
       "id": "expiry",
       "label": "Expiry",
       "path": "/app/expiry",
-      "filename": "cubby-13-expiry.webp",
+      "filename": "cubby-14-expiry.webp",
       "enabledByDefault": true
     },
     {
       "id": "stock",
       "label": "Stock",
       "path": "/app/stock",
-      "filename": "cubby-14-stock.webp",
+      "filename": "cubby-15-stock.webp",
       "enabledByDefault": true
     },
     {
       "id": "market",
       "label": "Market",
       "path": "/app/market",
-      "filename": "cubby-15-market.webp",
+      "filename": "cubby-16-market.webp",
       "enabledByDefault": true
     },
     {
       "id": "finance",
       "label": "Finance",
       "path": "/app/finance",
-      "filename": "cubby-16-finance.webp",
+      "filename": "cubby-17-finance.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "vouchers",
+      "label": "Vouchers",
+      "path": "/app/finance/benefits",
+      "filename": "cubby-18-vouchers.webp",
       "enabledByDefault": true
     },
     {
       "id": "growing-up",
       "label": "Growing Up",
       "path": "/app/growing-up",
-      "filename": "cubby-17-growing-up.webp",
+      "filename": "cubby-19-growing-up.webp",
       "enabledByDefault": true
     },
     {
-      "id": "journal-recap",
-      "label": "Journal recap",
-      "path": "/app/journal/recap",
-      "filename": "cubby-18-journal-recap.webp",
+      "id": "feed",
+      "label": "Feed",
+      "path": "/app/journal/moments",
+      "filename": "cubby-20-feed.webp",
       "enabledByDefault": true
     },
     {
       "id": "gym-exercise",
       "label": "Workout exercise",
       "path": "/app/workouts/stats/exercises",
-      "filename": "cubby-19-gym-exercise.webp",
+      "filename": "cubby-21-gym-exercise.webp",
       "enabledByDefault": false,
       "preparation": "Open an exercise and frame its history before capturing."
-    },
-    {
-      "id": "moments",
-      "label": "Moments",
-      "path": "/app/journal/moments",
-      "filename": "cubby-20-moments.webp",
-      "enabledByDefault": false
-    },
-    {
-      "id": "schedule",
-      "label": "Schedule",
-      "path": "/app/schedule",
-      "filename": "cubby-21-schedule.webp",
-      "enabledByDefault": false
     },
     {
       "id": "timeline",
