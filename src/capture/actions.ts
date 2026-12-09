@@ -1,18 +1,23 @@
-import type { CaptureAction } from '../profiles/schema';
-import { delay, throwIfAborted } from './async';
+import type { CaptureAction, ElementTarget } from '../profiles/schema';
+import { delay, runWithTimeout, throwIfAborted } from './async';
 import type { DebuggerSession } from './debugger';
-import { evaluate, waitForSelector } from './readiness';
+import { evaluate } from './readiness';
 import { wildcardToRegExp } from './url';
 
+/** Space left between a scrolled-to element and the header above it, in CSS pixels. */
+export const SCROLL_GAP_PX = 12;
+
 export interface ActionDriver {
-  waitForSelector(selector: string, timeoutMs?: number): Promise<void>;
-  click(selector: string): Promise<void>;
+  waitFor(target: ElementTarget, timeoutMs?: number): Promise<void>;
+  click(target: ElementTarget): Promise<void>;
   selectIndex(selector: string, index: number): Promise<void>;
-  scrollTo(selector: string, topOffset?: number): Promise<void>;
+  /** Resolves with a warning when the element could not be brought to the top. */
+  scrollTo(target: ElementTarget, topOffset?: number): Promise<string | void>;
   waitForUrl(pattern: string, timeoutMs?: number): Promise<void>;
   delay(milliseconds: number): Promise<void>;
 }
 
+/** Runs the actions in order and returns any warnings they raised. */
 export async function runActions(
   actions: CaptureAction[],
   driver: ActionDriver,
@@ -20,24 +25,27 @@ export async function runActions(
     signal?: AbortSignal;
     onAction?: (action: CaptureAction, index: number) => void;
   } = {},
-): Promise<void> {
+): Promise<string[]> {
+  const warnings: string[] = [];
   for (const [index, action] of actions.entries()) {
     throwIfAborted(options.signal);
     options.onAction?.(action, index);
     try {
       switch (action.type) {
         case 'wait-for-selector':
-          await driver.waitForSelector(action.selector, action.timeoutMs);
+          await driver.waitFor(action, action.timeoutMs);
           break;
         case 'click':
-          await driver.click(action.selector);
+          await driver.click(action);
           break;
         case 'select-index':
           await driver.selectIndex(action.selector, action.index);
           break;
-        case 'scroll-to':
-          await driver.scrollTo(action.selector, action.topOffset);
+        case 'scroll-to': {
+          const warning = await driver.scrollTo(action, action.topOffset);
+          if (warning) warnings.push(warning);
           break;
+        }
         case 'wait-for-url':
           await driver.waitForUrl(action.pattern, action.timeoutMs);
           break;
@@ -47,12 +55,131 @@ export async function runActions(
       }
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);
-      const selector = 'selector' in action ? ` Selector: ${action.selector}.` : '';
-      throw new Error(`Action ${index + 1} (${action.type}) failed.${selector} ${detail}`, {
-        cause: error,
-      });
+      throw new Error(
+        `Action ${index + 1} (${action.type}) failed.${describeTarget(action)} ${detail}`,
+        { cause: error },
+      );
     }
   }
+  return warnings;
+}
+
+function describeTarget(action: CaptureAction): string {
+  let description = '';
+  if ('selector' in action && action.selector) description += ` Selector: ${action.selector}.`;
+  if ('text' in action && action.text) description += ` Text: "${normalizeText(action.text)}".`;
+  return description;
+}
+
+/** Text is matched with its whitespace collapsed, as a reader sees it. */
+export function normalizeText(value: string): string {
+  return value.replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * A page function, as source, that finds the target and returns
+ * `{ element }` or `{ error }`. A selector alone keeps its first match, as
+ * before. Text matches the visible text of an element exactly, after
+ * whitespace is collapsed; when an element and its child both match, the child
+ * wins. Text that matches several separate elements is an error, so a profile
+ * never frames the wrong one without saying so.
+ */
+export function locateScript(target: ElementTarget): string {
+  const selector = JSON.stringify(target.selector ?? null);
+  const text = JSON.stringify(target.text === undefined ? null : normalizeText(target.text));
+  return `(() => {
+    const selector = ${selector};
+    const text = ${text};
+    if (text === null) {
+      const element = document.querySelector(selector);
+      return element instanceof HTMLElement
+        ? { element }
+        : { error: 'No element matches the selector.' };
+    }
+    const normalize = (value) => (value ?? '').replace(/\\s+/g, ' ').trim();
+    const visible = (element) => {
+      const rect = element.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return false;
+      const style = getComputedStyle(element);
+      return style.visibility !== 'hidden' && style.visibility !== 'collapse';
+    };
+    const pool = selector ? document.querySelectorAll(selector) : document.body.querySelectorAll('*');
+    const matches = [];
+    for (const element of pool) {
+      if (!(element instanceof HTMLElement)) continue;
+      if (!normalize(element.textContent).includes(text)) continue;
+      if (normalize(element.innerText) === text && visible(element)) matches.push(element);
+    }
+    const innermost = matches.filter((element) =>
+      !matches.some((other) => other !== element && element.contains(other)));
+    const where = selector ? ' inside the selector' : '';
+    if (innermost.length === 0) return { error: 'No visible element' + where + ' has this text.' };
+    if (innermost.length > 1) {
+      return { error: 'The text matches ' + innermost.length + ' elements' + where + '. Add a selector to pick one.' };
+    }
+    return { element: innermost[0] };
+  })`;
+}
+
+/**
+ * Page source that scrolls the target to the top of the viewport, below any
+ * fixed or sticky header. Headers are measured after scrolling, because many
+ * apps change their bar once the page moves. An explicit `topOffset` skips the
+ * measurement. Resolves with `{ ok, reason?, warning? }`.
+ */
+export function scrollToScript(target: ElementTarget, topOffset?: number): string {
+  const offset = topOffset === undefined ? 'null' : String(Number(topOffset));
+  return `(async () => {
+    const located = ${locateScript(target)}();
+    if (located.error) return { ok: false, reason: located.error };
+    const element = located.element;
+    const fixedOffset = ${offset};
+    const gap = ${SCROLL_GAP_PX};
+    const nextFrame = () => new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const scrollTo = (offset) => {
+      const top = element.getBoundingClientRect().top + scrollY - offset;
+      window.scrollTo({ top, behavior: 'instant' });
+    };
+    const headerBottom = () => {
+      let bottom = 0;
+      for (const node of document.body.querySelectorAll('*')) {
+        if (node === element || node.contains(element) || element.contains(node)) continue;
+        const style = getComputedStyle(node);
+        if (style.position !== 'fixed' && style.position !== 'sticky') continue;
+        if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') continue;
+        const rect = node.getBoundingClientRect();
+        if (rect.height <= 0 || rect.top > 1 || rect.bottom <= 0) continue;
+        if (rect.bottom > innerHeight * 0.4 || rect.width < innerWidth * 0.5) continue;
+        bottom = Math.max(bottom, rect.bottom);
+      }
+      return bottom;
+    };
+
+    let offset = fixedOffset ?? 0;
+    scrollTo(offset);
+    await nextFrame();
+    if (fixedOffset === null) {
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        const next = Math.round(headerBottom()) + gap;
+        if (next === offset) break;
+        offset = next;
+        scrollTo(offset);
+        await nextFrame();
+      }
+    }
+
+    const landed = element.getBoundingClientRect().top;
+    if (Math.abs(landed - offset) <= 2) return { ok: true };
+    const atBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const where = Math.round(landed) + ' px from the top instead of ' + offset + ' px';
+    return {
+      ok: true,
+      warning: atBottom
+        ? 'The page is too short to bring the scroll target to the top. It sits ' + where + '.'
+        : 'The scroll target moved after scrolling, so the page may still be changing. It sits ' + where + '.',
+    };
+  })()`;
 }
 
 export function createCdpActionDriver(
@@ -60,13 +187,45 @@ export function createCdpActionDriver(
   signal?: AbortSignal,
 ): ActionDriver {
   return {
-    waitForSelector: (selector, timeoutMs) => waitForSelector(session, selector, timeoutMs, signal),
-    async click(selector) {
+    async waitFor(target, timeoutMs = 15_000) {
+      let reason = 'Element not found.';
+      try {
+        await runWithTimeout(
+          async (timeoutSignal) => {
+            while (true) {
+              const found = await evaluate<{ ok: boolean; reason?: string }>(
+                session,
+                `(() => {
+                  const located = ${locateScript(target)}();
+                  return located.error ? { ok: false, reason: located.error } : { ok: true };
+                })()`,
+              );
+              if (found.ok) return;
+              reason = found.reason ?? reason;
+              await delay(50, timeoutSignal);
+            }
+          },
+          timeoutMs,
+          'Element did not appear',
+          signal,
+        );
+      } catch (error) {
+        if (signal?.aborted) throw error;
+        throw new Error(`${reason} Waited ${timeoutMs} ms.`, { cause: error });
+      }
+    },
+    async click(target) {
       const result = await evaluate<{ ok: boolean; reason?: string }>(
         session,
         `(() => {
-          const element = document.querySelector(${JSON.stringify(selector)});
-          if (!(element instanceof HTMLElement)) return { ok: false, reason: 'Element not found or not clickable' };
+          const located = ${locateScript(target)}();
+          if (located.error) return { ok: false, reason: located.error };
+          const matchedByText = ${JSON.stringify(target.text !== undefined)};
+          // Text usually lands on a label inside the control, so click the control itself.
+          const control = matchedByText
+            ? located.element.closest('a, button, summary, label, [role="button"], [role="link"], [role="tab"]')
+            : null;
+          const element = control instanceof HTMLElement ? control : located.element;
           element.focus();
           element.click();
           return { ok: true };
@@ -89,18 +248,14 @@ export function createCdpActionDriver(
       );
       if (!result.ok) throw new Error(result.reason);
     },
-    async scrollTo(selector, topOffset = 0) {
-      const result = await evaluate<{ ok: boolean; reason?: string }>(
+    async scrollTo(target, topOffset) {
+      const result = await evaluate<{ ok: boolean; reason?: string; warning?: string }>(
         session,
-        `(() => {
-          const element = document.querySelector(${JSON.stringify(selector)});
-          if (!(element instanceof HTMLElement)) return { ok: false, reason: 'Scroll target not found' };
-          const top = element.getBoundingClientRect().top + window.scrollY - ${topOffset};
-          window.scrollTo({ top, behavior: 'instant' });
-          return { ok: true };
-        })()`,
+        scrollToScript(target, topOffset),
+        true,
       );
       if (!result.ok) throw new Error(result.reason);
+      return result.warning;
     },
     async waitForUrl(pattern, timeoutMs = 15_000) {
       const matcher = wildcardToRegExp(pattern);

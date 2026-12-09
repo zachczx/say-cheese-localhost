@@ -20,7 +20,7 @@
       "path": "/app",
       "filename": "cubby-02-dashboard-recent.webp",
       "enabledByDefault": true,
-      "preparation": "Scroll Home down to the Recent section.",
+      "preparation": "Opens scrolled to the Recent section on Home.",
       "actions": [
         {
           "type": "wait-for-selector",
@@ -51,8 +51,7 @@
       "label": "Screen Timer",
       "path": "/app/screentimer",
       "filename": "cubby-05-screentimer.webp",
-      "enabledByDefault": true,
-      "preparation": "Start a saved timer so the countdown is running, then capture."
+      "enabledByDefault": true
     },
     {
       "id": "enrichment",
@@ -74,15 +73,35 @@
       "path": "/app/workouts",
       "filename": "cubby-08-gym-workout.webp",
       "enabledByDefault": true,
-      "preparation": "Open the latest workout so its sets show, then adjust the scroll position."
+      "preparation": "Opens the latest workout so its sets show.",
+      "actions": [
+        {
+          "type": "wait-for-selector",
+          "selector": "a[aria-label^=\"Open workout from\"]"
+        },
+        {
+          "type": "click",
+          "selector": "a[aria-label^=\"Open workout from\"]"
+        },
+        {
+          "type": "wait-for-url",
+          "pattern": "*/app/workouts/*-*"
+        }
+      ]
     },
     {
       "id": "illness",
       "label": "Illness",
-      "path": "/app/illness",
+      "path": "/app/illness/60000000-0000-7000-8000-000000000001",
       "filename": "cubby-09-illness.webp",
       "enabledByDefault": true,
-      "preparation": "Open the active Common cold episode so its temperatures and doses show."
+      "preparation": "Opens the seeded Common cold episode, with its temperatures and doses.",
+      "actions": [
+        {
+          "type": "wait-for-selector",
+          "text": "Care timeline"
+        }
+      ]
     },
     {
       "id": "sleep",

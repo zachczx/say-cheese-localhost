@@ -132,7 +132,7 @@ describe('malformed manifests', () => {
       'Request replacement 1 needs a "urlPattern" string and an "assetPaths" list of strings.',
       'Shot "home" ready condition 1 needs a "type" of selector or url.',
       'Shot "home" action 1 uses an unsupported type.',
-      'Shot "home" action 2 needs a "selector" string.',
+      'Shot "home" action 2 needs a "selector" or "text" string.',
     ]);
   });
 
@@ -159,6 +159,36 @@ describe('malformed manifests', () => {
     expect(malformed({ ...profile(), shots: [{ ...shot, capture: { mode: 'page' } }] })).toEqual([
       'Shot "home" "capture" needs a "mode" of viewport, full-page, or element.',
     ]);
+  });
+
+  it('accepts actions that find an element by text, with or without a selector', () => {
+    const candidate = profile();
+    candidate.shots[0]!.actions = [
+      { type: 'wait-for-selector', text: 'Recent' },
+      { type: 'click', selector: 'main', text: 'Start' },
+      { type: 'scroll-to', text: 'Ready to use' },
+    ];
+    expect(validateProfile(candidate, VIEWPORTS)).toEqual([]);
+  });
+
+  it('rejects element actions with neither a selector nor usable text', () => {
+    const candidate = profile();
+    candidate.shots[0]!.actions = [
+      { type: 'scroll-to', text: '   ' },
+      { type: 'click', selector: ' ' },
+      { type: 'wait-for-selector', text: 'x'.repeat(201) },
+    ];
+    expect(validateProfile(candidate, VIEWPORTS)).toEqual([
+      'Shot "home" has action text that is empty or over 200 characters.',
+      'Shot "home" has an empty action selector.',
+      'Shot "home" has action text that is empty or over 200 characters.',
+    ]);
+    expect(
+      validateProfile(
+        { ...profile(), shots: [{ ...profile().shots[0]!, actions: [{ type: 'scroll-to' }] }] },
+        VIEWPORTS,
+      ),
+    ).toEqual(['Shot "home" action 1 needs a "selector" or "text" string.']);
   });
 
   it('reports missing fields and non-object shots', () => {

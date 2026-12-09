@@ -10,6 +10,8 @@ const MAX_PAGE_ERRORS = 10;
  */
 export class PageDiagnostics {
   readonly #errors: string[] = [];
+  /** Notes about the capture itself, such as framing, kept apart from page errors. */
+  readonly #notes: string[] = [];
   readonly #requests = new Map<string, string>();
   readonly #report: (warnings: readonly string[]) => void;
 
@@ -54,12 +56,23 @@ export class PageDiagnostics {
     if (this.#errors.length > MAX_PAGE_ERRORS) {
       this.#errors.splice(0, this.#errors.length - MAX_PAGE_ERRORS);
     }
-    this.#report(this.#errors);
+    this.#publish();
+  }
+
+  /** Shows a note about this shot, such as a framing problem, until the next shot. */
+  note(message: string): void {
+    this.#notes.push(message);
+    this.#publish();
+  }
+
+  #publish(): void {
+    this.#report([...this.#notes, ...this.#errors]);
   }
 
   /** Starts a new shot: forget earlier problems and clear the controller's list. */
   reset(): void {
     this.#forget();
+    this.#notes.length = 0;
     this.#report([]);
   }
 

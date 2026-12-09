@@ -61,12 +61,19 @@ vi.mock('../src/capture/screenshot', async (importOriginal) => ({
 }));
 vi.mock('../src/capture/zoom', () => ({ applyPageZoom: mocks.applyZoom }));
 
+// The demo shots frame themselves; these lifecycle tests use them without that step.
+const plainShots = PROFILES[0]!.shots.map((shot) => ({
+  ...shot,
+  ready: undefined,
+  actions: undefined,
+}));
+
 function options(): CaptureJobOptions {
   return {
     profile: PROFILES[0]!,
     baseUrl: 'http://localhost:5173',
     viewport: VIEWPORTS[0],
-    shots: [PROFILES[0]!.shots[0]!],
+    shots: [plainShots[0]!],
     continueOnError: true,
     retainWindowAfterFailure: false,
     pageZoomPercent: 220,
@@ -164,7 +171,7 @@ describe('manual capture lifecycle', () => {
     });
     await runCaptureJob({
       ...options(),
-      shots: PROFILES[0]!.shots,
+      shots: plainShots,
       onManualReady: async () => {
         order.push('user');
         return 'next';
@@ -202,7 +209,7 @@ describe('manual capture lifecycle', () => {
   it('waits for a painted frame before every capture', async () => {
     await runCaptureJob({
       ...options(),
-      shots: PROFILES[0]!.shots,
+      shots: plainShots,
       onManualReady: vi.fn().mockResolvedValue('capture'),
     });
     // Per shot: one wait while the page settles after navigation, then one before the capture.
@@ -449,6 +456,49 @@ describe('page exception warnings', () => {
     });
     expect(message.length).toBeLessThan(240);
     expect(message.endsWith('…')).toBe(true);
+  });
+});
+
+describe('manual framing', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.send.mockResolvedValue(undefined);
+    mocks.detach.mockResolvedValue(undefined);
+    mocks.navigate.mockResolvedValue({ status: 200 });
+    mocks.waitPaint.mockResolvedValue(true);
+    mocks.waitQuiet.mockResolvedValue(undefined);
+    mocks.applyZoom.mockResolvedValue(undefined);
+    mocks.prepare.mockResolvedValue(undefined);
+    vi.stubGlobal('chrome', {
+      windows: {
+        create: vi.fn(async () => ({ id: 1, tabs: [{ id: 2 }] })),
+        update: vi.fn(),
+        remove: vi.fn().mockResolvedValue(undefined),
+      },
+      tabs: { setZoom: vi.fn() },
+    });
+  });
+
+  it('frames a shot before the user sees it, and says so when a step fails', async () => {
+    const order: string[] = [];
+    mocks.prepare.mockImplementation(async () => void order.push('prepare'));
+    const warnings = vi.fn();
+    // The mocked page answers every evaluation with a URL, so the scroll step fails.
+    await runCaptureJob({
+      ...options(),
+      shots: [PROFILES[0]!.shots[1]!],
+      onManualReady: async () => {
+        order.push('user');
+        return 'next';
+      },
+      onWarnings: warnings,
+    });
+    expect(order).toEqual(['prepare', 'user']);
+    expect(warnings).toHaveBeenCalledWith([
+      expect.stringMatching(
+        /^Couldn't frame this shot automatically\. Action 1 \(scroll-to\) failed\. Text: "Stable route"\..*Frame it by hand\.$/,
+      ),
+    ]);
   });
 });
 

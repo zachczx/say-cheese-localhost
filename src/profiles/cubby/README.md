@@ -26,11 +26,13 @@ customized URL is kept per profile. Confirm the synthetic household in the app b
 capturing. Localhost alone does not prove an application uses safe data, and this profile does
 not run an automated QA preflight.
 
-Presets are starting points. Several shots need a step first: open a workout, an exercise or
-the active illness episode, or start a saved timer. The controller displays each shot's
-preparation hint. Keep manual preparation on for these views, because batch mode captures
-their starting routes. Batch mode
-scrolls `dashboard-recent` to Home's Recent section by itself.
+Shots frame themselves in both modes: `dashboard-recent` scrolls to Home's Recent section,
+`gym-workout` opens the latest workout, and `illness` opens the seeded Common cold episode. The
+case study shots need no other preparation, so batch mode can capture them unattended.
+`gym-exercise` still needs an exercise opened by hand.
+
+Screen Timer is captured stopped on purpose. A started timer is shared with the household, so
+its countdown bar would cover every later shot until it ended.
 
 Review files in Downloads before publishing them, particularly when using a private QA photo
 directory. Do not point this profile at production-backed development.
@@ -44,11 +46,11 @@ others start cleared.
 2. `dashboard-recent` — `/app`, scrolled to the Recent section — case study
 3. `tasks` — `/app/tasks` — case study
 4. `limits` — `/app/limits` — case study
-5. `screentimer` — `/app/screentimer`, with a saved timer running — case study
+5. `screentimer` — `/app/screentimer` — case study
 6. `enrichment` — `/app/enrichment` — case study
 7. `schedule` — `/app/schedule` — case study
-8. `gym-workout` — `/app/workouts`, then open the latest workout — case study
-9. `illness` — `/app/illness`, then open the active episode — case study
+8. `gym-workout` — `/app/workouts`, then the latest workout — case study
+9. `illness` — the seeded Common cold episode — case study
 10. `sleep` — `/app/sleep` — case study
 11. `coffee` — `/app/coffee` — case study
 12. `meals` — `/app/meals` — case study

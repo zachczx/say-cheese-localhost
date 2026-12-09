@@ -21,7 +21,7 @@
       "filename": "demo-02-details.webp",
       "enabledByDefault": true,
       "ready": [{ "type": "selector", "selector": "[data-state=\"details\"]" }],
-      "actions": [{ "type": "scroll-to", "selector": "#details", "topOffset": 24 }]
+      "actions": [{ "type": "scroll-to", "text": "Stable route" }]
     }
   ]
 }
