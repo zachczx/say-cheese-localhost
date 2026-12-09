@@ -11,6 +11,7 @@ describe('preference normalization', () => {
       viewportId: 'phone',
       baseUrls: {},
       selectedShots: {},
+      framings: {},
       continueOnError: true,
       retainWindowAfterFailure: false,
       captureBeyondViewport: false,

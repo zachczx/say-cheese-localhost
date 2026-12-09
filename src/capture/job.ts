@@ -1,7 +1,12 @@
 import type { CaptureProfile, Shot, ViewportPreset } from '../profiles/schema';
 import { joinDownloadPath, resolveTimeouts } from '../profiles/schema';
 import { delay, runWithTimeout, throwIfAborted } from './async';
-import { runActions, createCdpActionDriver } from './actions';
+import {
+  createCdpActionDriver,
+  framingPositionScript,
+  runActions,
+  type FramingPosition,
+} from './actions';
 import { DebuggerSession, type DebuggerDetachReason } from './debugger';
 import { PageDiagnostics } from './diagnostics';
 import { applyEmulation, clearEmulation, type ColorScheme } from './emulation';
@@ -77,6 +82,11 @@ export interface CaptureJobOptions {
   onWarnings?: (warnings: string[]) => void;
   /** Receives each image after Chrome finishes writing it to Downloads. */
   onShotSaved?: (shotId: string, dataUrl: string) => void;
+  /**
+   * Manual mode: the user moved a saved shot to a different heading than the
+   * one it opened at. Receives that heading's text, which a scroll-to can find.
+   */
+  onFramingNoticed?: (shotId: string, heading: string) => void;
   onProgress?: (completed: number, total: number) => void;
 }
 
@@ -116,6 +126,37 @@ interface Tally {
 /** The shot's URL as last observed; manual preparation may navigate elsewhere. */
 interface ShotLocation {
   url: string;
+  /** Manual mode: where the shot opened, before the user adjusted it. */
+  opened?: FramingPosition;
+}
+
+/** Scrolling less than this is a nudge, not a new framing. */
+const FRAMING_MOVE_PX = 8;
+
+async function readFraming(session: DebuggerSession): Promise<FramingPosition | undefined> {
+  try {
+    const position = await evaluate<unknown>(session, framingPositionScript());
+    if (typeof position !== 'object' || position === null) return undefined;
+    const { scrollY, heading } = position as Record<string, unknown>;
+    if (typeof scrollY !== 'number' || (heading !== null && typeof heading !== 'string')) {
+      return undefined;
+    }
+    return { scrollY, heading };
+  } catch {
+    // A framing suggestion is optional; never let it block a capture.
+    return undefined;
+  }
+}
+
+/** The heading to offer when the user framed the shot somewhere new. */
+export function noticedHeading(
+  opened: FramingPosition | undefined,
+  captured: FramingPosition | undefined,
+): string | undefined {
+  if (!opened || !captured?.heading) return undefined;
+  if (Math.abs(captured.scrollY - opened.scrollY) < FRAMING_MOVE_PX) return undefined;
+  if (captured.heading === opened.heading) return undefined;
+  return captured.heading;
 }
 
 /** Resources to release in teardown, filled in as setup progresses. */
@@ -360,6 +401,7 @@ async function openShot(
   if (options.onManualReady) {
     await settleBeforeManualPreparation(tracker, session, signal, timeouts.networkQuietMs);
     if (hasFraming(shot)) await frameForManualPreparation(context, shot, location, signal);
+    location.opened = await readFraming(session);
     return;
   }
   update(options, shot, 'preparing', location.url);
@@ -478,6 +520,7 @@ async function captureAttempt(
   const { options, session, timeouts } = context;
   const fullPage = Boolean(options.fullPage || shot.capture?.mode === 'full-page');
   let preparedScroll: ScrollPosition | undefined;
+  let captured: FramingPosition | undefined;
   try {
     if (context.windowId !== undefined) {
       await chrome.windows.update(context.windowId, { focused: true });
@@ -491,6 +534,7 @@ async function captureAttempt(
     }
     update(options, shot, 'preparing', location.url);
     if (manual) {
+      if (options.onFramingNoticed) captured = await readFraming(session);
       // Keep the user's framing. Full-page captures sweep, then restore it.
       await applyPageZoom(context.tabId, options.pageZoomPercent);
       preparedScroll = await prepareDocument(session, signal, true, fullPage, fullPage);
@@ -535,6 +579,8 @@ async function captureAttempt(
     }
     throwIfAborted(signal);
     options.onShotSaved?.(shot.id, dataUrl);
+    const heading = noticedHeading(location.opened, captured);
+    if (heading) options.onFramingNoticed?.(shot.id, heading);
   } finally {
     if (preparedScroll) {
       await restoreDocumentScroll(session, preparedScroll).catch(() => undefined);
