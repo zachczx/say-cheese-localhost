@@ -1252,6 +1252,29 @@ progress::-webkit-progress-value {
   background: var(--canvas);
 }
 
+/* A shot's framing line reads as part of its row. */
+.shot-table tbody tr:has(+ .framing-row) td {
+  border-bottom: 0;
+}
+
+.shot-table .framing-row td {
+  padding-top: 0;
+}
+
+.shot-framing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--ink-muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.shot-framing span {
+  overflow-wrap: anywhere;
+}
+
 .shot-saved {
   display: block;
   overflow: hidden;

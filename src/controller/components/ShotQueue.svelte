@@ -10,6 +10,10 @@
     selectedIds: string[];
     previews: Record<string, string>;
     captureLog: CaptureLog;
+    /** Headings saved shots open at, by shot ID. */
+    framings: Record<string, string>;
+    /** Headings the user framed shots at this session, by shot ID. */
+    framingSuggestions: Record<string, string>;
     ready: boolean;
     running: boolean;
     onToggleShot: (shotId: string, checked: boolean) => void;
@@ -17,6 +21,8 @@
     onSelectNotDone: () => void;
     onRetry: (shot: Shot) => void;
     onPreview: (shotId: string) => void;
+    onRememberFraming: (shotId: string, heading: string) => void;
+    onForgetFraming: (shotId: string) => void;
   }
 
   let {
@@ -25,6 +31,8 @@
     selectedIds,
     previews,
     captureLog,
+    framings,
+    framingSuggestions,
     ready,
     running,
     onToggleShot,
@@ -32,6 +40,8 @@
     onSelectNotDone,
     onRetry,
     onPreview,
+    onRememberFraming,
+    onForgetFraming,
   }: Props = $props();
 
   const selectedCount = $derived(selectedIds.length);
@@ -53,20 +63,26 @@
       class="btn btn-ghost btn-sm"
       type="button"
       disabled={!ready || running || profile.shots.length === 0}
-      onclick={() => onToggleAll(true)}>Select all</button
+      onclick={() => onToggleAll(true)}
     >
+      Select all
+    </button>
     <button
       class="btn btn-ghost btn-sm"
       type="button"
       disabled={!ready || running || profile.shots.length === 0}
-      onclick={onSelectNotDone}>Select not done</button
+      onclick={onSelectNotDone}
     >
+      Select not done
+    </button>
     <button
       class="btn btn-ghost btn-sm"
       type="button"
       disabled={!ready || running || selectedCount === 0}
-      onclick={() => onToggleAll(false)}>Select none</button
+      onclick={() => onToggleAll(false)}
     >
+      Select none
+    </button>
   </div>
 </div>
 
@@ -120,8 +136,9 @@
                     class="shot-saved"
                     datetime={new Date(record.savedAt).toISOString()}
                     title={`Saved at ${viewportLabel(record.viewportId)}`}
-                    >Saved {formatSavedAt(record.savedAt)}</time
                   >
+                    Saved {formatSavedAt(record.savedAt)}
+                  </time>
                 {/if}
                 {#if state.status === 'failed' && state.error}
                   <p class="shot-error" id={`shot-error-${shot.id}`}>{state.error}</p>
@@ -165,6 +182,36 @@
             />
           </td>
         </tr>
+        {@const suggestion = framingSuggestions[shot.id]}
+        {#if framings[shot.id] || (suggestion && suggestion !== framings[shot.id])}
+          <tr class="framing-row" data-status={state.status}>
+            <td></td>
+            <td colspan="5">
+              <div class="shot-framing">
+                {#if suggestion && suggestion !== framings[shot.id]}
+                  <span>You framed this shot at “{suggestion}”.</span>
+                  <button
+                    class="btn btn-soft btn-primary btn-xs"
+                    type="button"
+                    onclick={() => onRememberFraming(shot.id, suggestion)}
+                  >
+                    Remember framing at “{suggestion}”
+                  </button>
+                {:else if framings[shot.id]}
+                  <span>Opens at “{framings[shot.id]}”</span>
+                  <button
+                    class="btn btn-ghost btn-xs"
+                    type="button"
+                    aria-label={`Forget the framing for ${shot.label}`}
+                    onclick={() => onForgetFraming(shot.id)}
+                  >
+                    Reset
+                  </button>
+                {/if}
+              </div>
+            </td>
+          </tr>
+        {/if}
       {/each}
     </tbody>
   </table>

@@ -1,6 +1,7 @@
 import type { ColorScheme } from '../capture/emulation';
 import type { ImageFormat } from '../capture/screenshot';
 import { normalizePageZoomPercent } from '../capture/zoom';
+import { normalizeFramings, type SavedFramings } from '../profiles/framing';
 import type { CaptureProfile, ViewportPreset } from '../profiles/schema';
 
 export interface Preferences {
@@ -8,6 +9,8 @@ export interface Preferences {
   viewportId: string;
   baseUrls: Record<string, string>;
   selectedShots: Record<string, string[]>;
+  /** Headings the user framed shots at, applied after each shot's own actions. */
+  framings: SavedFramings;
   continueOnError: boolean;
   retainWindowAfterFailure: boolean;
   captureBeyondViewport: boolean;
@@ -52,6 +55,7 @@ export function normalizePreferences(
       : profile.defaultViewport,
     baseUrls: stored.baseUrls ?? {},
     selectedShots: stored.selectedShots ?? {},
+    framings: normalizeFramings(stored.framings),
     continueOnError: stored.continueOnError ?? true,
     retainWindowAfterFailure: stored.retainWindowAfterFailure ?? false,
     captureBeyondViewport: stored.captureBeyondViewport ?? false,

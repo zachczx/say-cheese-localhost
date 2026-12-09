@@ -23,6 +23,7 @@
   } from '../profiles/imported';
   import type { CaptureProfile, Shot } from '../profiles/schema';
   import { VIEWPORTS } from '../profiles/viewports';
+  import { restoredFramings, withSavedFraming } from '../profiles/framing';
   import {
     loadPreferences,
     normalizePreferences,
@@ -89,6 +90,10 @@
   let manualShot = $state<Shot>();
   let manualError = $state('');
   let warnings = $state<string[]>([]);
+  // Headings this profile's shots open at, saved across sessions.
+  let framings = $state<Record<string, string>>({});
+  // Headings the user framed shots at in this session, offered for saving.
+  let framingSuggestions = $state<Record<string, string>>({});
   // Last image saved for each shot in this controller session, as a data URL.
   let previews = $state<Record<string, string>>({});
   // When each shot was last saved, across sessions. Keyed by profile, then shot.
@@ -250,6 +255,8 @@
     pageZoomInvalid = false;
     pageZoomError = '';
     selectedIds = restoredShotIds(storedProfile, loadedPreferences.selectedShots);
+    framings = restoredFramings(storedProfile, loadedPreferences.framings);
+    framingSuggestions = {};
     resetShotStates();
   }
 
@@ -299,6 +306,7 @@
     if (preferences) {
       delete preferences.baseUrls[removed.id];
       delete preferences.selectedShots[removed.id];
+      delete preferences.framings[removed.id];
     }
     importMessage = `Removed "${removed.label}".`;
     switchProfile(initialProfile.id);
@@ -322,6 +330,8 @@
     viewportId = next.defaultViewport;
     preferences.viewportId = next.defaultViewport;
     selectedIds = restoredShotIds(next, preferences.selectedShots);
+    framings = restoredFramings(next, preferences.framings);
+    framingSuggestions = {};
     resetShotStates();
     hideError();
     void persist();
@@ -528,8 +538,10 @@
     previews = {};
   }
 
-  async function startCapture(shots: Shot[]): Promise<void> {
-    if (running || shots.length === 0 || !validateBaseUrl(true) || !validatePageZoom(true)) return;
+  async function startCapture(chosenShots: Shot[]): Promise<void> {
+    if (running || chosenShots.length === 0 || !validateBaseUrl(true) || !validatePageZoom(true))
+      return;
+    const shots = chosenShots.map((shot) => withSavedFraming(shot, framings[shot.id]));
     lastRunShotIds = shots.map((shot) => shot.id);
     const runFolder = separateRunFolders ? runFolderName() : undefined;
     lastRunFolder = runFolder;
@@ -599,6 +611,10 @@
           onManualReady: manual ? awaitManualCapture : undefined,
           onWarnings: (value) => {
             warnings = value;
+          },
+          onFramingNoticed: (shotId, heading) => {
+            if (framings[shotId] === heading) return;
+            framingSuggestions[shotId] = heading;
           },
           onShotSaved: (shotId, dataUrl) => {
             void showPreview(shotId, dataUrl);
@@ -768,6 +784,25 @@
     return preferenceWriteQueue;
   }
 
+  function rememberFraming(shotId: string, heading: string): void {
+    framings[shotId] = heading;
+    delete framingSuggestions[shotId];
+    saveFramings();
+  }
+
+  function forgetFraming(shotId: string): void {
+    delete framings[shotId];
+    saveFramings();
+  }
+
+  function saveFramings(): void {
+    if (!preferences) return;
+    const saved = $state.snapshot(framings);
+    if (Object.keys(saved).length > 0) preferences.framings[profile.id] = saved;
+    else delete preferences.framings[profile.id];
+    void persist();
+  }
+
   function recordCapture(shotId: string, savedViewportId: string): void {
     captureLog[profile.id] = {
       ...captureLog[profile.id],
@@ -814,6 +849,9 @@
           profileKey,
           [...shotIds],
         ]),
+      ),
+      framings: Object.fromEntries(
+        Object.entries(source.framings).map(([profileKey, shots]) => [profileKey, { ...shots }]),
       ),
     };
   }
@@ -874,11 +912,11 @@
             onchange={(event) => switchProfile(event.currentTarget.value)}
           >
             {#each profiles as candidate (candidate.id)}
-              <option value={candidate.id}
-                >{candidate.label}{importedProfiles.some((item) => item.id === candidate.id)
+              <option value={candidate.id}>
+                {candidate.label}{importedProfiles.some((item) => item.id === candidate.id)
                   ? ' (imported)'
-                  : ''}</option
-              >
+                  : ''}
+              </option>
             {/each}
           </select>
           <div class="profile-actions">
@@ -886,15 +924,19 @@
               class="quiet-button btn btn-ghost btn-sm"
               type="button"
               disabled={!ready || running || importsUnavailable}
-              onclick={() => importInput?.click()}>Import profile…</button
+              onclick={() => importInput?.click()}
             >
+              Import profile…
+            </button>
             {#if profileIsImported}
               <button
                 class="quiet-button btn btn-ghost btn-sm"
                 type="button"
                 disabled={!ready || running || importsUnavailable}
-                onclick={removeImportedProfile}>Remove imported profile</button
+                onclick={removeImportedProfile}
               >
+                Remove imported profile
+              </button>
             {/if}
             <input
               class="sr-only"
@@ -1064,11 +1106,11 @@
             disabled={!ready || running}
             onchange={(event) => updateManualPreparation(event.currentTarget.checked)}
           />
-          <span
-            ><strong>Prepare each shot manually</strong><small
-              >Open, navigate and scroll, then capture when ready. Turn off for batch capture.</small
-            ></span
-          >
+          <span>
+            <strong>Prepare each shot manually</strong><small>
+              Open, navigate and scroll, then capture when ready. Turn off for batch capture.
+            </small>
+          </span>
         </label>
         <label class="check-row">
           <input
@@ -1078,11 +1120,11 @@
             disabled={!ready || running}
             onchange={(event) => updateFullPageCapture(event.currentTarget.checked)}
           />
-          <span
-            ><strong>Capture full page</strong><small
-              >Load the complete document and save one continuous image.</small
-            ></span
-          >
+          <span>
+            <strong>Capture full page</strong><small>
+              Load the complete document and save one continuous image.
+            </small>
+          </span>
         </label>
         <details class="advanced-options" open={captureBeyondViewport}>
           <summary>Advanced</summary>
@@ -1094,13 +1136,13 @@
               disabled={!ready || running || fullPageCapture}
               onchange={(event) => updateCaptureBeyondViewport(event.currentTarget.checked)}
             />
-            <span
-              ><strong>Render beyond the viewport</strong><small
-                >Lays the page out at its full height while capturing the current view. Try this if
+            <span>
+              <strong>Render beyond the viewport</strong><small>
+                Lays the page out at its full height while capturing the current view. Try this if
                 content is clipped. Fixed top and bottom bars may move. Full-page capture always
-                does this.</small
-              ></span
-            >
+                does this.
+              </small>
+            </span>
           </label>
         </details>
       </fieldset>
@@ -1147,10 +1189,10 @@
           />
           <span>
             <strong>Save each run in its own folder</strong>
-            <small
-              >Adds a date and time folder so earlier runs are kept. When off, matching files are
-              overwritten.</small
-            >
+            <small>
+              Adds a date and time folder so earlier runs are kept. When off, matching files are
+              overwritten.
+            </small>
           </span>
         </label>
       </fieldset>
@@ -1236,10 +1278,11 @@
               type="button"
               disabled={running}
               onclick={retryUnfinished}
-              >Retry {unfinishedShotIds.length} unfinished {unfinishedShotIds.length === 1
-                ? 'shot'
-                : 'shots'}</button
             >
+              Retry {unfinishedShotIds.length} unfinished {unfinishedShotIds.length === 1
+                ? 'shot'
+                : 'shots'}
+            </button>
           {/if}
         </div>
       {/if}
@@ -1250,6 +1293,8 @@
         {selectedIds}
         {previews}
         {captureLog}
+        {framings}
+        {framingSuggestions}
         {ready}
         {running}
         onToggleShot={toggleShot}
@@ -1257,6 +1302,8 @@
         onSelectNotDone={selectNotDone}
         onRetry={(shot) => void startCapture([shot])}
         onPreview={openPreview}
+        onRememberFraming={rememberFraming}
+        onForgetFraming={forgetFraming}
       />
 
       <footer class="capture-footer">

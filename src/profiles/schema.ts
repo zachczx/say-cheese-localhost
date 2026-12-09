@@ -117,7 +117,8 @@ const targetActionTypes = new Set<CaptureAction['type']>([
   'click',
   'scroll-to',
 ]);
-const MAX_TARGET_TEXT_LENGTH = 200;
+/** Longest text an action, or a saved framing, may match. */
+export const MAX_TARGET_TEXT_LENGTH = 200;
 const readyTypes = new Set<ReadyCondition['type']>(['selector', 'url']);
 const captureModes = new Set<CaptureMode>(['viewport', 'full-page', 'element']);
 

@@ -103,6 +103,42 @@ test('manual preparation opens a shot already framed below the fixed bar', async
   expect(Math.abs(top - 56)).toBeLessThanOrEqual(2);
 });
 
+test('a framing set by hand can be remembered and reused', async ({ context, controller }) => {
+  await controller.getByRole('checkbox', { name: 'Select Fixture details' }).uncheck();
+  const capture = controller.getByRole('button', { name: 'Capture current view' });
+  const headingTop = async () => {
+    const page = context.pages().find((candidate) => candidate.url().includes('/fixture/'));
+    return page!.evaluate(
+      () => document.querySelector('#details-title')!.getBoundingClientRect().top,
+    );
+  };
+
+  await controller.getByRole('button', { name: 'Open 1 shot' }).click();
+  await expect(capture).toBeVisible({ timeout: 60_000 });
+  // Frame the overview shot on its details by hand, as a person would.
+  const page = context.pages().find((candidate) => candidate.url().includes('/fixture/'));
+  await page!.evaluate(() => {
+    const top = document.querySelector('#details-title')!.getBoundingClientRect().top;
+    window.scrollTo(0, scrollY + top - 80);
+  });
+  await capture.click();
+  await expect(controller.locator('.capture-footer')).toContainText('1 image saved', {
+    timeout: 60_000,
+  });
+
+  await controller.getByRole('button', { name: 'Remember framing at “Stable route”' }).click();
+  await expect(controller.getByText('Opens at “Stable route”')).toBeVisible();
+
+  await controller.getByRole('button', { name: 'Open 1 shot' }).click();
+  await expect(capture).toBeVisible({ timeout: 60_000 });
+  // The fixture's fixed bar is 44px tall, and the scroll leaves a 12px gap under it.
+  expect(Math.abs((await headingTop()) - 56)).toBeLessThanOrEqual(2);
+  await controller.getByRole('button', { name: 'Skip shot' }).click();
+
+  await controller.getByRole('button', { name: 'Forget the framing for Fixture overview' }).click();
+  await expect(controller.getByText('Opens at “Stable route”')).toBeHidden();
+});
+
 test('manual preparation can skip every shot', async ({ controller }) => {
   await controller.getByRole('button', { name: 'Open 2 shots' }).click();
   await controller.getByRole('button', { name: 'Skip shot' }).click({ timeout: 60_000 });

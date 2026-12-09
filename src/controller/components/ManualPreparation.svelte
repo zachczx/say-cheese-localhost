@@ -36,9 +36,9 @@
       </p>
     {/if}
     <div class="capture-actions">
-      <button class="primary-button btn btn-primary" type="button" onclick={onCapture}
-        >Capture {fullPage ? 'full page' : 'current view'}</button
-      >
+      <button class="primary-button btn btn-primary" type="button" onclick={onCapture}>
+        Capture {fullPage ? 'full page' : 'current view'}
+      </button>
       <button class="quiet-button btn btn-ghost" type="button" onclick={onSkip}>Skip shot</button>
     </div>
   </div>

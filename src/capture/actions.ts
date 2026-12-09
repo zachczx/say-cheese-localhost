@@ -1,4 +1,4 @@
-import type { CaptureAction, ElementTarget } from '../profiles/schema';
+import { MAX_TARGET_TEXT_LENGTH, type CaptureAction, type ElementTarget } from '../profiles/schema';
 import { delay, runWithTimeout, throwIfAborted } from './async';
 import type { DebuggerSession } from './debugger';
 import { evaluate } from './readiness';
@@ -77,48 +77,68 @@ export function normalizeText(value: string): string {
 }
 
 /**
- * A page function, as source, that finds the target and returns
- * `{ element }` or `{ error }`. A selector alone keeps its first match, as
- * before. Text matches the visible text of an element exactly, after
+ * Page source for a function `(selector, text)` that finds an element and
+ * returns `{ element }` or `{ error }`. A selector alone keeps its first match,
+ * as before. Text matches the visible text of an element exactly, after
  * whitespace is collapsed; when an element and its child both match, the child
  * wins. Text that matches several separate elements is an error, so a profile
  * never frames the wrong one without saying so.
  */
+const LOCATE_SOURCE = `(selector, text) => {
+  if (text === null) {
+    const element = document.querySelector(selector);
+    return element instanceof HTMLElement
+      ? { element }
+      : { error: 'No element matches the selector.' };
+  }
+  const normalize = (value) => (value ?? '').replace(/\\s+/g, ' ').trim();
+  const visible = (element) => {
+    const rect = element.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return false;
+    const style = getComputedStyle(element);
+    return style.visibility !== 'hidden' && style.visibility !== 'collapse';
+  };
+  const pool = selector ? document.querySelectorAll(selector) : document.body.querySelectorAll('*');
+  const matches = [];
+  for (const element of pool) {
+    if (!(element instanceof HTMLElement)) continue;
+    if (!normalize(element.textContent).includes(text)) continue;
+    if (normalize(element.innerText) === text && visible(element)) matches.push(element);
+  }
+  const innermost = matches.filter((element) =>
+    !matches.some((other) => other !== element && element.contains(other)));
+  const where = selector ? ' inside the selector' : '';
+  if (innermost.length === 0) return { error: 'No visible element' + where + ' has this text.' };
+  if (innermost.length > 1) {
+    return { error: 'The text matches ' + innermost.length + ' elements' + where + '. Add a selector to pick one.' };
+  }
+  return { element: innermost[0] };
+}`;
+
+/**
+ * Page source for a function `(element)` that returns how far down the
+ * viewport fixed and sticky headers reach, ignoring any that hold `element`.
+ */
+const HEADER_BOTTOM_SOURCE = `(element) => {
+  let bottom = 0;
+  for (const node of document.body.querySelectorAll('*')) {
+    if (element && (node === element || node.contains(element) || element.contains(node))) continue;
+    const style = getComputedStyle(node);
+    if (style.position !== 'fixed' && style.position !== 'sticky') continue;
+    if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') continue;
+    const rect = node.getBoundingClientRect();
+    if (rect.height <= 0 || rect.top > 1 || rect.bottom <= 0) continue;
+    if (rect.bottom > innerHeight * 0.4 || rect.width < innerWidth * 0.5) continue;
+    bottom = Math.max(bottom, rect.bottom);
+  }
+  return bottom;
+}`;
+
+/** A page function, as source, that finds the target: `{ element }` or `{ error }`. */
 export function locateScript(target: ElementTarget): string {
   const selector = JSON.stringify(target.selector ?? null);
   const text = JSON.stringify(target.text === undefined ? null : normalizeText(target.text));
-  return `(() => {
-    const selector = ${selector};
-    const text = ${text};
-    if (text === null) {
-      const element = document.querySelector(selector);
-      return element instanceof HTMLElement
-        ? { element }
-        : { error: 'No element matches the selector.' };
-    }
-    const normalize = (value) => (value ?? '').replace(/\\s+/g, ' ').trim();
-    const visible = (element) => {
-      const rect = element.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return false;
-      const style = getComputedStyle(element);
-      return style.visibility !== 'hidden' && style.visibility !== 'collapse';
-    };
-    const pool = selector ? document.querySelectorAll(selector) : document.body.querySelectorAll('*');
-    const matches = [];
-    for (const element of pool) {
-      if (!(element instanceof HTMLElement)) continue;
-      if (!normalize(element.textContent).includes(text)) continue;
-      if (normalize(element.innerText) === text && visible(element)) matches.push(element);
-    }
-    const innermost = matches.filter((element) =>
-      !matches.some((other) => other !== element && element.contains(other)));
-    const where = selector ? ' inside the selector' : '';
-    if (innermost.length === 0) return { error: 'No visible element' + where + ' has this text.' };
-    if (innermost.length > 1) {
-      return { error: 'The text matches ' + innermost.length + ' elements' + where + '. Add a selector to pick one.' };
-    }
-    return { element: innermost[0] };
-  })`;
+  return `(() => (${LOCATE_SOURCE})(${selector}, ${text}))`;
 }
 
 /**
@@ -135,25 +155,12 @@ export function scrollToScript(target: ElementTarget, topOffset?: number): strin
     const element = located.element;
     const fixedOffset = ${offset};
     const gap = ${SCROLL_GAP_PX};
+    const headerBottom = ${HEADER_BOTTOM_SOURCE};
     const nextFrame = () => new Promise((resolve) =>
       requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const scrollTo = (offset) => {
       const top = element.getBoundingClientRect().top + scrollY - offset;
       window.scrollTo({ top, behavior: 'instant' });
-    };
-    const headerBottom = () => {
-      let bottom = 0;
-      for (const node of document.body.querySelectorAll('*')) {
-        if (node === element || node.contains(element) || element.contains(node)) continue;
-        const style = getComputedStyle(node);
-        if (style.position !== 'fixed' && style.position !== 'sticky') continue;
-        if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') continue;
-        const rect = node.getBoundingClientRect();
-        if (rect.height <= 0 || rect.top > 1 || rect.bottom <= 0) continue;
-        if (rect.bottom > innerHeight * 0.4 || rect.width < innerWidth * 0.5) continue;
-        bottom = Math.max(bottom, rect.bottom);
-      }
-      return bottom;
     };
 
     let offset = fixedOffset ?? 0;
@@ -161,7 +168,7 @@ export function scrollToScript(target: ElementTarget, topOffset?: number): strin
     await nextFrame();
     if (fixedOffset === null) {
       for (let attempt = 0; attempt < 3; attempt += 1) {
-        const next = Math.round(headerBottom()) + gap;
+        const next = Math.round(headerBottom(element)) + gap;
         if (next === offset) break;
         offset = next;
         scrollTo(offset);
@@ -179,6 +186,45 @@ export function scrollToScript(target: ElementTarget, topOffset?: number): strin
         ? 'The page is too short to bring the scroll target to the top. It sits ' + where + '.'
         : 'The scroll target moved after scrolling, so the page may still be changing. It sits ' + where + '.',
     };
+  })()`;
+}
+
+/** Where the page is scrolled, and the heading that a text target could bring back to the top. */
+export interface FramingPosition {
+  scrollY: number;
+  heading: string | null;
+}
+
+/**
+ * Page source that reads the current framing: the scroll position and the
+ * first heading at the top of the view, below any fixed header. A heading
+ * counts only when its text finds it again, alone, so a saved framing
+ * reproduces this view. At the top of the page there is nothing to remember.
+ */
+export function framingPositionScript(): string {
+  return `(() => {
+    const locate = ${LOCATE_SOURCE};
+    const headerBottom = ${HEADER_BOTTOM_SOURCE};
+    const normalize = (value) => (value ?? '').replace(/\\s+/g, ' ').trim();
+    const position = { scrollY: Math.round(scrollY), heading: null };
+    if (scrollY < 4) return position;
+    const top = headerBottom(null);
+    const candidates = [...document.querySelectorAll('h1, h2, h3, h4, h5, h6, [role="heading"]')]
+      .filter((heading) => heading instanceof HTMLElement)
+      .map((heading) => ({ heading, rect: heading.getBoundingClientRect() }))
+      .filter(({ rect }) => rect.width > 0 && rect.height > 0 &&
+        rect.bottom > top && rect.top < innerHeight * 0.5)
+      .sort((a, b) => a.rect.top - b.rect.top);
+    for (const { heading } of candidates) {
+      const text = normalize(heading.innerText);
+      if (!text || text.length > ${MAX_TARGET_TEXT_LENGTH}) continue;
+      const found = locate(null, text);
+      if (found.element && (found.element === heading || heading.contains(found.element))) {
+        position.heading = text;
+        return position;
+      }
+    }
+    return position;
   })()`;
 }
 
