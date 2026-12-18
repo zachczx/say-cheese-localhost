@@ -139,6 +139,7 @@ describe('profile import', () => {
     expect(sortProfiles([lingo, ...PROFILES]).map((profile) => profile.id)).toEqual([
       'local-demo',
       'cubby',
+      'cubby-desktop',
       'lingo',
     ]);
   });

@@ -1,0 +1,46 @@
+{
+  "id": "cubby-desktop",
+  "label": "Cubby desktop",
+  "order": 11,
+  "defaultBaseUrl": "http://127.0.0.1:5173",
+  "baseUrlHint": "Cubby QA: use 127.0.0.1:5173 with a verified household seed.",
+  "outputDirectory": "say-cheese-localhost/cubby-desktop",
+  "defaultViewport": "desktop-4k",
+  "shots": [
+    {
+      "id": "dashboard",
+      "label": "Dashboard",
+      "path": "/app",
+      "filename": "cubby-desktop-01-dashboard.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "tasks",
+      "label": "Tasks",
+      "path": "/app/tasks",
+      "filename": "cubby-desktop-02-tasks.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "limits",
+      "label": "Limits",
+      "path": "/app/limits",
+      "filename": "cubby-desktop-03-limits.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "finance",
+      "label": "Finance",
+      "path": "/app/finance",
+      "filename": "cubby-desktop-04-finance.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "schedule",
+      "label": "Schedule",
+      "path": "/app/schedule",
+      "filename": "cubby-desktop-05-schedule.webp",
+      "enabledByDefault": true
+    }
+  ]
+}

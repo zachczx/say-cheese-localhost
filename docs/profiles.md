@@ -53,6 +53,9 @@ mode a failed step fails the shot.
   used. Text that matches more than one separate element is an error rather than a guess, so
   add a `selector` to narrow the search.
 - A `click` found by `text` clicks the link, button or label that holds the text.
+- A `click` with `"optional": true` is skipped when nothing matches, for example a question the
+  app asks only once. It checks immediately, so put a `wait-for-selector` before it for something
+  that is on the page either way. Text that matches several elements is still an error.
 
 `scroll-to` brings the element to the top of the viewport, 12px below any fixed or sticky
 header, which it measures after scrolling. Set `topOffset` to use a fixed distance instead. If

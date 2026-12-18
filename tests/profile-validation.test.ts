@@ -191,6 +191,26 @@ describe('malformed manifests', () => {
     ).toEqual(['Shot "home" action 1 needs a "selector" or "text" string.']);
   });
 
+  it('accepts an optional flag only on clicks, and only as a boolean', () => {
+    const errorsFor = (action: object) => {
+      const candidate = profile();
+      candidate.shots[0]!.actions = [action] as never;
+      return validateProfile(candidate, VIEWPORTS);
+    };
+    expect(errorsFor({ type: 'click', text: 'One phone', optional: true })).toEqual([]);
+    expect(errorsFor({ type: 'click', text: 'One phone', optional: 'yes' })).toEqual([
+      'Shot "home" action 1 "optional" must be true or false.',
+    ]);
+    for (const action of [
+      { type: 'scroll-to', text: 'Recent', optional: true },
+      { type: 'delay', milliseconds: 10, optional: true },
+    ]) {
+      expect(errorsFor(action)).toEqual([
+        'Shot "home" action 1 cannot be optional; only a click can.',
+      ]);
+    }
+  });
+
   it('reports missing fields and non-object shots', () => {
     expect(malformed(null)).toEqual(['The profile must be a JSON object.']);
     expect(malformed({ ...profile(), label: 3, shots: [7] })).toEqual([

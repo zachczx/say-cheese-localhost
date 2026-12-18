@@ -9,7 +9,8 @@ export const SCROLL_GAP_PX = 12;
 
 export interface ActionDriver {
   waitFor(target: ElementTarget, timeoutMs?: number): Promise<void>;
-  click(target: ElementTarget): Promise<void>;
+  /** With `optional`, does nothing when no element matches. */
+  click(target: ElementTarget, optional?: boolean): Promise<void>;
   selectIndex(selector: string, index: number): Promise<void>;
   /** Resolves with a warning when the element could not be brought to the top. */
   scrollTo(target: ElementTarget, topOffset?: number): Promise<string | void>;
@@ -36,7 +37,7 @@ export async function runActions(
           await driver.waitFor(action, action.timeoutMs);
           break;
         case 'click':
-          await driver.click(action);
+          await driver.click(action, action.optional);
           break;
         case 'select-index':
           await driver.selectIndex(action.selector, action.index);
@@ -78,8 +79,8 @@ export function normalizeText(value: string): string {
 
 /**
  * Page source for a function `(selector, text)` that finds an element and
- * returns `{ element }` or `{ error }`. A selector alone keeps its first match,
- * as before. Text matches the visible text of an element exactly, after
+ * returns `{ element }` or `{ error }`, with `missing` when nothing matched.
+ * A selector alone keeps its first match, as before. Text matches the visible text of an element exactly, after
  * whitespace is collapsed; when an element and its child both match, the child
  * wins. Text that matches several separate elements is an error, so a profile
  * never frames the wrong one without saying so.
@@ -89,7 +90,7 @@ const LOCATE_SOURCE = `(selector, text) => {
     const element = document.querySelector(selector);
     return element instanceof HTMLElement
       ? { element }
-      : { error: 'No element matches the selector.' };
+      : { error: 'No element matches the selector.', missing: true };
   }
   const normalize = (value) => (value ?? '').replace(/\\s+/g, ' ').trim();
   const visible = (element) => {
@@ -108,7 +109,9 @@ const LOCATE_SOURCE = `(selector, text) => {
   const innermost = matches.filter((element) =>
     !matches.some((other) => other !== element && element.contains(other)));
   const where = selector ? ' inside the selector' : '';
-  if (innermost.length === 0) return { error: 'No visible element' + where + ' has this text.' };
+  if (innermost.length === 0) {
+    return { error: 'No visible element' + where + ' has this text.', missing: true };
+  }
   if (innermost.length > 1) {
     return { error: 'The text matches ' + innermost.length + ' elements' + where + '. Add a selector to pick one.' };
   }
@@ -260,11 +263,12 @@ export function createCdpActionDriver(
         throw new Error(`${reason} Waited ${timeoutMs} ms.`, { cause: error });
       }
     },
-    async click(target) {
+    async click(target, optional = false) {
       const result = await evaluate<{ ok: boolean; reason?: string }>(
         session,
         `(() => {
           const located = ${locateScript(target)}();
+          if (located.missing && ${JSON.stringify(optional)}) return { ok: true };
           if (located.error) return { ok: false, reason: located.error };
           const matchedByText = ${JSON.stringify(target.text !== undefined)};
           // Text usually lands on a label inside the control, so click the control itself.

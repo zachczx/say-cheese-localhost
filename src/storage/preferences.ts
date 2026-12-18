@@ -9,6 +9,8 @@ export interface Preferences {
   viewportId: string;
   baseUrls: Record<string, string>;
   selectedShots: Record<string, string[]>;
+  /** Shots each saved selection was made from, so a shot added later can start selected. */
+  knownShots: Record<string, string[]>;
   /** Headings the user framed shots at, applied after each shot's own actions. */
   framings: SavedFramings;
   continueOnError: boolean;
@@ -55,6 +57,7 @@ export function normalizePreferences(
       : profile.defaultViewport,
     baseUrls: stored.baseUrls ?? {},
     selectedShots: stored.selectedShots ?? {},
+    knownShots: stored.knownShots ?? {},
     framings: normalizeFramings(stored.framings),
     continueOnError: stored.continueOnError ?? true,
     retainWindowAfterFailure: stored.retainWindowAfterFailure ?? false,
@@ -72,4 +75,44 @@ export function normalizePreferences(
       ? stored.extraViewportIds.filter(knownViewport)
       : [],
   };
+}
+
+/**
+ * Shots added before selections recorded the shots they were made from. Older
+ * saves count every other shot as known, so shots the user cleared stay cleared.
+ */
+const ADDED_BEFORE_TRACKING: Record<string, readonly string[]> = {
+  cubby: ['play', 'beep', 'beep-driver', 'bus-driver'],
+};
+
+export function defaultShotIds(profile: CaptureProfile): string[] {
+  return profile.shots.filter((shot) => shot.enabledByDefault).map((shot) => shot.id);
+}
+
+/**
+ * The saved selection for a profile, in shot order. Shots the profile no longer
+ * has are dropped, and default shots added since the selection was saved start
+ * selected. Records the result, so each added shot is selected only once.
+ */
+export function restoreSelection(profile: CaptureProfile, preferences: Preferences): string[] {
+  const saved = preferences.selectedShots[profile.id];
+  if (!saved) return defaultShotIds(profile);
+  const known = preferences.knownShots[profile.id];
+  const added = ADDED_BEFORE_TRACKING[profile.id] ?? [];
+  const isNew = (id: string) => (known ? !known.includes(id) : added.includes(id));
+  const selected = profile.shots
+    .filter((shot) => saved.includes(shot.id) || (shot.enabledByDefault && isNew(shot.id)))
+    .map((shot) => shot.id);
+  recordSelection(profile, preferences, selected);
+  return selected;
+}
+
+/** Saves a selection together with the shots it was made from. */
+export function recordSelection(
+  profile: CaptureProfile,
+  preferences: Preferences,
+  selected: readonly string[],
+): void {
+  preferences.selectedShots[profile.id] = [...selected];
+  preferences.knownShots[profile.id] = profile.shots.map((shot) => shot.id);
 }

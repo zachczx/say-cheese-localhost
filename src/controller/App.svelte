@@ -25,8 +25,11 @@
   import { VIEWPORTS } from '../profiles/viewports';
   import { restoredFramings, withSavedFraming } from '../profiles/framing';
   import {
+    defaultShotIds,
     loadPreferences,
     normalizePreferences,
+    recordSelection,
+    restoreSelection,
     savePreferences,
     type Preferences,
   } from '../storage/preferences';
@@ -254,7 +257,7 @@
     extraViewportIds = loadedPreferences.extraViewportIds;
     pageZoomInvalid = false;
     pageZoomError = '';
-    selectedIds = restoredShotIds(storedProfile, loadedPreferences.selectedShots);
+    selectedIds = restoreSelection(storedProfile, loadedPreferences);
     framings = restoredFramings(storedProfile, loadedPreferences.framings);
     framingSuggestions = {};
     resetShotStates();
@@ -306,6 +309,7 @@
     if (preferences) {
       delete preferences.baseUrls[removed.id];
       delete preferences.selectedShots[removed.id];
+      delete preferences.knownShots[removed.id];
       delete preferences.framings[removed.id];
     }
     importMessage = `Removed "${removed.label}".`;
@@ -329,7 +333,7 @@
     pingResult = undefined;
     viewportId = next.defaultViewport;
     preferences.viewportId = next.defaultViewport;
-    selectedIds = restoredShotIds(next, preferences.selectedShots);
+    selectedIds = restoreSelection(next, preferences);
     framings = restoredFramings(next, preferences.framings);
     framingSuggestions = {};
     resetShotStates();
@@ -703,7 +707,7 @@
     if (running) return;
     selectedIds = ids;
     if (!preferences) return;
-    preferences.selectedShots[profile.id] = [...ids];
+    recordSelection(profile, preferences, ids);
     void persist();
   }
 
@@ -823,17 +827,6 @@
     void chrome.tabs.create({ url: 'chrome://downloads/' });
   }
 
-  function defaultShotIds(candidate: CaptureProfile): string[] {
-    return candidate.shots.filter((shot) => shot.enabledByDefault).map((shot) => shot.id);
-  }
-
-  // A saved selection can name shots that a manifest has since renamed or removed.
-  function restoredShotIds(candidate: CaptureProfile, saved: Record<string, string[]>): string[] {
-    const ids = saved[candidate.id];
-    if (!ids) return defaultShotIds(candidate);
-    return ids.filter((id) => candidate.shots.some((shot) => shot.id === id));
-  }
-
   function createShotStates(candidate: CaptureProfile): Record<string, ShotState> {
     return Object.fromEntries(
       candidate.shots.map((shot) => [shot.id, { status: 'pending' } satisfies ShotState]),
@@ -846,6 +839,12 @@
       baseUrls: { ...source.baseUrls },
       selectedShots: Object.fromEntries(
         Object.entries(source.selectedShots).map(([profileKey, shotIds]) => [
+          profileKey,
+          [...shotIds],
+        ]),
+      ),
+      knownShots: Object.fromEntries(
+        Object.entries(source.knownShots).map(([profileKey, shotIds]) => [
           profileKey,
           [...shotIds],
         ]),

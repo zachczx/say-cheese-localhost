@@ -6,7 +6,7 @@ The controller is a client-only Svelte application built directly with Vite. The
 worker, capture engine, profiles, storage, and fixture remain framework-independent TypeScript
 or HTML; the extension does not use SvelteKit or client-side routing.
 
-Two profiles ship today: the local fixture demo and Cubby. The capture tool never starts an
+Three profiles ship today: the local fixture demo, Cubby, and Cubby desktop. The capture tool never starts an
 application or seeds its database. Cubby's QA setup and shot list live in
 [`src/profiles/cubby/README.md`](src/profiles/cubby/README.md).
 
@@ -154,7 +154,8 @@ capturing the current view. Try it if content is clipped. Fixed top and bottom b
 Under **Viewport**, **Also capture at** adds more viewports to the run. Each shot is then
 captured once per viewport, and each viewport saves into its own folder named by its preset,
 for example `Downloads/say-cheese-localhost/cubby/desktop/`. With only one viewport selected,
-files stay directly in the output folder.
+files stay directly in the output folder. **Desktop, 4K image** saves `3840 × 2160` files from a
+`1920 × 1080` page.
 
 Files with the same name are overwritten by default, so a profile's output folder always holds
 the latest images. Enable **Save each run in its own folder** to keep earlier runs. Each run

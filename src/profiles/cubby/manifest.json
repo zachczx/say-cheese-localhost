@@ -16,19 +16,19 @@
     },
     {
       "id": "dashboard-recent",
-      "label": "Dashboard recent",
+      "label": "Dashboard quick log",
       "path": "/app",
       "filename": "cubby-02-dashboard-recent.webp",
       "enabledByDefault": true,
-      "preparation": "Opens scrolled to the Recent section on Home.",
+      "preparation": "Opens scrolled to Quick log on Home.",
       "actions": [
         {
           "type": "wait-for-selector",
-          "selector": "#mobile-home-recent-title"
+          "selector": "#mobile-quick-log-title"
         },
         {
           "type": "scroll-to",
-          "selector": "#mobile-home-recent-title"
+          "selector": "#mobile-quick-log-title"
         }
       ]
     },
@@ -181,10 +181,110 @@
       "enabledByDefault": true
     },
     {
+      "id": "play",
+      "label": "Play",
+      "path": "/app/play",
+      "filename": "cubby-21-play.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "beep",
+      "label": "Beep",
+      "path": "/app/play/rides",
+      "filename": "cubby-22-beep.webp",
+      "enabledByDefault": true,
+      "preparation": "Opens Beep in Toy Town with a ride ready to book. Do not book it.",
+      "actions": [
+        {
+          "type": "wait-for-selector",
+          "selector": "button[aria-label^=\"Settings:\"][aria-label*=\"Toy Town\"]"
+        },
+        {
+          "type": "click",
+          "selector": "section[aria-label=\"Passenger\"] button span",
+          "text": "One phone",
+          "optional": true
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "button[aria-label^=\"Settings:\"][aria-label*=\"Toy Town\"][aria-label*=\"1 phone\"]"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "#ride-where-to + ul button"
+        },
+        {
+          "type": "click",
+          "selector": "#ride-where-to + ul button"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "#ride-book"
+        }
+      ]
+    },
+    {
+      "id": "beep-driver",
+      "label": "Beep Driver",
+      "path": "/app/play/driver",
+      "filename": "cubby-23-beep-driver.webp",
+      "enabledByDefault": true,
+      "preparation": "Opens Beep Driver in Toy Town, offline. Do not tap Go.",
+      "actions": [
+        {
+          "type": "wait-for-selector",
+          "selector": "button[aria-label^=\"Settings:\"][aria-label*=\"Toy Town\"]"
+        },
+        {
+          "type": "click",
+          "selector": "section[aria-label=\"Driver\"] button span",
+          "text": "One phone",
+          "optional": true
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "button[aria-label^=\"Settings:\"][aria-label*=\"Toy Town\"][aria-label*=\"1 phone\"]"
+        }
+      ]
+    },
+    {
+      "id": "bus-driver",
+      "label": "Bus Driver",
+      "path": "/app/play/bus-driver",
+      "filename": "cubby-24-bus-driver.webp",
+      "enabledByDefault": true,
+      "preparation": "Opens the Toy Town buses. Do not start a trip.",
+      "actions": [
+        {
+          "type": "wait-for-selector",
+          "selector": "#pick-bus, button.surface-padded"
+        },
+        {
+          "type": "click",
+          "selector": "button.surface-padded span",
+          "text": "One phone",
+          "optional": true
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "#pick-bus"
+        },
+        {
+          "type": "click",
+          "selector": "[role=\"radio\"]",
+          "text": "Toy Town"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "[aria-label=\"Toy Town bus\"]"
+        }
+      ]
+    },
+    {
       "id": "gym-exercise",
       "label": "Workout exercise",
       "path": "/app/workouts/stats/exercises",
-      "filename": "cubby-21-gym-exercise.webp",
+      "filename": "cubby-25-gym-exercise.webp",
       "enabledByDefault": false,
       "preparation": "Open an exercise and frame its history before capturing."
     },
@@ -192,35 +292,35 @@
       "id": "timeline",
       "label": "Timeline",
       "path": "/app/timeline",
-      "filename": "cubby-22-timeline.webp",
+      "filename": "cubby-26-timeline.webp",
       "enabledByDefault": false
     },
     {
       "id": "calendar",
       "label": "Calendar",
       "path": "/app/calendar",
-      "filename": "cubby-23-calendar.webp",
+      "filename": "cubby-27-calendar.webp",
       "enabledByDefault": false
     },
     {
       "id": "household",
       "label": "Household",
       "path": "/app/household",
-      "filename": "cubby-24-household.webp",
+      "filename": "cubby-28-household.webp",
       "enabledByDefault": false
     },
     {
       "id": "track",
       "label": "Track",
       "path": "/app/track",
-      "filename": "cubby-25-track.webp",
+      "filename": "cubby-29-track.webp",
       "enabledByDefault": false
     },
     {
       "id": "apps",
       "label": "Apps",
       "path": "/app/all",
-      "filename": "cubby-26-apps.webp",
+      "filename": "cubby-30-apps.webp",
       "enabledByDefault": false
     }
   ]
