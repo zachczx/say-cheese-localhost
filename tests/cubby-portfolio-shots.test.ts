@@ -94,6 +94,16 @@ describe('Cubby shot curation', () => {
     ]);
   });
 
+  it('gives site images names that phone and desktop never share', () => {
+    const desktop = PROFILES.find((profile) => profile.id === 'cubby-desktop')!.shots;
+    const named = cubbyShots.filter((shot) => shot.projectFilename).map((shot) => shot.id);
+    expect(named).toEqual([...caseStudyShots, 'beep-driver-trip', 'bus-driver-cab']);
+    expect(cubbyShots[0]!.projectFilename).toBe('dashboard.webp');
+    expect(desktop[0]!.projectFilename).toBe('dashboard-desktop.webp');
+    const names = [...cubbyShots, ...desktop].flatMap((shot) => shot.projectFilename ?? []);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
   it('is valid profile data before Cubby activation', () => {
     expect(
       validateProfile(

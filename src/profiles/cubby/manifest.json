@@ -12,6 +12,7 @@
       "label": "Dashboard",
       "path": "/app",
       "filename": "cubby-01-dashboard.webp",
+      "projectFilename": "dashboard.webp",
       "enabledByDefault": true
     },
     {
@@ -19,6 +20,7 @@
       "label": "Dashboard quick log",
       "path": "/app",
       "filename": "cubby-02-dashboard-recent.webp",
+      "projectFilename": "dashboard-recent.webp",
       "enabledByDefault": true,
       "preparation": "Opens scrolled to Quick log on Home.",
       "actions": [
@@ -37,6 +39,7 @@
       "label": "Tasks",
       "path": "/app/tasks",
       "filename": "cubby-03-tasks.webp",
+      "projectFilename": "tasks.webp",
       "enabledByDefault": true
     },
     {
@@ -44,6 +47,7 @@
       "label": "Limits",
       "path": "/app/limits",
       "filename": "cubby-04-limits.webp",
+      "projectFilename": "limits.webp",
       "enabledByDefault": true
     },
     {
@@ -51,6 +55,7 @@
       "label": "Screen Timer",
       "path": "/app/screentimer",
       "filename": "cubby-05-screentimer.webp",
+      "projectFilename": "screentimer.webp",
       "enabledByDefault": true
     },
     {
@@ -58,6 +63,7 @@
       "label": "Enrichment",
       "path": "/app/enrichment",
       "filename": "cubby-06-enrichment.webp",
+      "projectFilename": "enrichment.webp",
       "enabledByDefault": true
     },
     {
@@ -65,6 +71,7 @@
       "label": "Schedule",
       "path": "/app/schedule",
       "filename": "cubby-07-schedule.webp",
+      "projectFilename": "schedule.webp",
       "enabledByDefault": true
     },
     {
@@ -72,6 +79,7 @@
       "label": "Workout",
       "path": "/app/workouts",
       "filename": "cubby-08-gym-workout.webp",
+      "projectFilename": "gym-workout.webp",
       "enabledByDefault": true,
       "preparation": "Opens the latest workout so its sets show.",
       "actions": [
@@ -94,6 +102,7 @@
       "label": "Illness",
       "path": "/app/illness/60000000-0000-7000-8000-000000000001",
       "filename": "cubby-09-illness.webp",
+      "projectFilename": "illness.webp",
       "enabledByDefault": true,
       "preparation": "Opens the seeded Common cold episode, with its temperatures and doses.",
       "actions": [
@@ -108,6 +117,7 @@
       "label": "Sleep",
       "path": "/app/sleep",
       "filename": "cubby-10-sleep.webp",
+      "projectFilename": "sleep.webp",
       "enabledByDefault": true
     },
     {
@@ -115,6 +125,7 @@
       "label": "Coffee",
       "path": "/app/coffee",
       "filename": "cubby-11-coffee.webp",
+      "projectFilename": "coffee.webp",
       "enabledByDefault": true
     },
     {
@@ -122,6 +133,7 @@
       "label": "Meals",
       "path": "/app/meals",
       "filename": "cubby-12-meals.webp",
+      "projectFilename": "meals.webp",
       "enabledByDefault": true
     },
     {
@@ -129,6 +141,7 @@
       "label": "Jobs",
       "path": "/app/jobs",
       "filename": "cubby-13-jobs.webp",
+      "projectFilename": "jobs.webp",
       "enabledByDefault": true
     },
     {
@@ -136,6 +149,7 @@
       "label": "Expiry",
       "path": "/app/expiry",
       "filename": "cubby-14-expiry.webp",
+      "projectFilename": "expiry.webp",
       "enabledByDefault": true
     },
     {
@@ -143,6 +157,7 @@
       "label": "Stock",
       "path": "/app/stock",
       "filename": "cubby-15-stock.webp",
+      "projectFilename": "stock.webp",
       "enabledByDefault": true
     },
     {
@@ -150,6 +165,7 @@
       "label": "Market",
       "path": "/app/market",
       "filename": "cubby-16-market.webp",
+      "projectFilename": "market.webp",
       "enabledByDefault": true
     },
     {
@@ -157,6 +173,7 @@
       "label": "Finance",
       "path": "/app/finance",
       "filename": "cubby-17-finance.webp",
+      "projectFilename": "finance.webp",
       "enabledByDefault": true
     },
     {
@@ -164,6 +181,7 @@
       "label": "Vouchers",
       "path": "/app/finance/benefits",
       "filename": "cubby-18-vouchers.webp",
+      "projectFilename": "vouchers.webp",
       "enabledByDefault": true
     },
     {
@@ -171,6 +189,7 @@
       "label": "Growing Up",
       "path": "/app/growing-up",
       "filename": "cubby-19-growing-up.webp",
+      "projectFilename": "growing-up.webp",
       "enabledByDefault": true
     },
     {
@@ -178,6 +197,7 @@
       "label": "Feed",
       "path": "/app/journal/moments",
       "filename": "cubby-20-feed.webp",
+      "projectFilename": "feed.webp",
       "enabledByDefault": true
     },
     {
@@ -185,6 +205,7 @@
       "label": "Play",
       "path": "/app/play",
       "filename": "cubby-21-play.webp",
+      "projectFilename": "play.webp",
       "enabledByDefault": true
     },
     {
@@ -192,6 +213,7 @@
       "label": "Beep",
       "path": "/app/play/rides",
       "filename": "cubby-22-beep.webp",
+      "projectFilename": "beep.webp",
       "enabledByDefault": true,
       "preparation": "Opens Beep in Toy Town with a ride ready to book. Do not book it.",
       "actions": [
@@ -228,6 +250,7 @@
       "label": "Beep Driver",
       "path": "/app/play/driver",
       "filename": "cubby-23-beep-driver.webp",
+      "projectFilename": "beep-driver.webp",
       "enabledByDefault": true,
       "preparation": "Opens Beep Driver in Toy Town, offline. Do not tap Go.",
       "actions": [
@@ -252,6 +275,7 @@
       "label": "Bus Driver",
       "path": "/app/play/bus-driver",
       "filename": "cubby-24-bus-driver.webp",
+      "projectFilename": "bus-driver.webp",
       "enabledByDefault": true,
       "preparation": "Opens the Toy Town buses. Do not start a trip.",
       "actions": [
@@ -328,6 +352,7 @@
       "label": "Beep Driver trip",
       "path": "/app/play/driver",
       "filename": "cubby-31-beep-driver-trip.webp",
+      "projectFilename": "beep-driver-trip.webp",
       "enabledByDefault": false,
       "preparation": "Tap Go, accept a ride, then capture while the car is driving.",
       "actions": [
@@ -352,6 +377,7 @@
       "label": "Bus Driver cab",
       "path": "/app/play/bus-driver",
       "filename": "cubby-32-bus-driver-cab.webp",
+      "projectFilename": "bus-driver-cab.webp",
       "enabledByDefault": false,
       "preparation": "Tap Go to start the trip, then capture the cab. Only one bus drives at a time, so a new run may have to wait 2 minutes.",
       "actions": [

@@ -1,0 +1,212 @@
+{
+  "id": "lingo",
+  "label": "Lingo",
+  "order": 20,
+  "defaultBaseUrl": "http://127.0.0.1:5188",
+  "baseUrlHint": "Lingo dev: use 127.0.0.1:5188 and start it with DATABASE_URL blank, so searches are not recorded.",
+  "outputDirectory": "say-cheese-localhost/lingo",
+  "defaultViewport": "desktop-1500",
+  "shots": [
+    {
+      "id": "home",
+      "label": "Home",
+      "path": "/",
+      "filename": "lingo-01-home.webp",
+      "projectFilename": "home.webp",
+      "enabledByDefault": true,
+      "ready": [{ "type": "selector", "selector": "#main-page-title" }]
+    },
+    {
+      "id": "terms-directory",
+      "label": "Terms beginning with C",
+      "path": "/terms/browse/C",
+      "filename": "lingo-02-terms-directory.webp",
+      "projectFilename": "terms-directory.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "terms-search-dc",
+      "label": "Search for DC",
+      "path": "/terms?q=DC",
+      "filename": "lingo-03-terms-search-dc.webp",
+      "projectFilename": "terms-search-dc.webp",
+      "enabledByDefault": true,
+      "actions": [{ "type": "wait-for-selector", "text": "Exact meanings" }]
+    },
+    {
+      "id": "newbie-overview",
+      "label": "Newbie guide",
+      "path": "/newbie",
+      "filename": "lingo-04-newbie-overview.webp",
+      "projectFilename": "newbie-overview.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "newbie-starter-terms",
+      "label": "Newbie starter terms",
+      "path": "/newbie",
+      "filename": "lingo-05-newbie-starter-terms.webp",
+      "projectFilename": "newbie-starter-terms.webp",
+      "enabledByDefault": true,
+      "preparation": "Opens scrolled to the ten starter terms.",
+      "actions": [
+        { "type": "wait-for-selector", "selector": "#onboarding-essentials-heading" },
+        { "type": "scroll-to", "selector": "#onboarding-essentials-heading" }
+      ]
+    },
+    {
+      "id": "newbie-attending-a-meeting",
+      "label": "Newbie: attending a meeting",
+      "path": "/newbie?category=attending-a-meeting",
+      "filename": "lingo-06-newbie-attending-a-meeting.webp",
+      "projectFilename": "newbie-attending-a-meeting.webp",
+      "enabledByDefault": true,
+      "preparation": "Opens scrolled to the meeting terms.",
+      "actions": [
+        { "type": "wait-for-selector", "selector": "#onboarding-results-heading" },
+        { "type": "scroll-to", "selector": "#onboarding-results-heading" }
+      ]
+    },
+    {
+      "id": "confusables-overview",
+      "label": "Confusables",
+      "path": "/confusables",
+      "filename": "lingo-07-confusables-overview.webp",
+      "projectFilename": "confusables-overview.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "confusables-different-meanings",
+      "label": "Confusables: different meanings",
+      "path": "/confusables?category=different_meanings",
+      "filename": "lingo-08-confusables-different-meanings.webp",
+      "projectFilename": "confusables-different-meanings.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "confusables-usage-and-grammar",
+      "label": "Confusables: usage and grammar",
+      "path": "/confusables?category=usage",
+      "filename": "lingo-09-confusables-usage-and-grammar.webp",
+      "projectFilename": "confusables-usage-and-grammar.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "confusables-word-forms",
+      "label": "Confusables: word forms",
+      "path": "/confusables?category=different_forms",
+      "filename": "lingo-10-confusables-word-forms.webp",
+      "projectFilename": "confusables-word-forms.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "explore-change-trails",
+      "label": "Explore: change trails",
+      "path": "/explore",
+      "filename": "lingo-11-explore-change-trails.webp",
+      "projectFilename": "explore-change-trails.webp",
+      "enabledByDefault": true,
+      "preparation": "Opens scrolled to Change trails.",
+      "actions": [
+        { "type": "wait-for-selector", "selector": "#change-trails-heading" },
+        { "type": "scroll-to", "selector": "#change-trails-heading" }
+      ]
+    },
+    {
+      "id": "explore-built-from-within-and-lookalikes",
+      "label": "Explore: built from within and lookalikes",
+      "path": "/explore",
+      "filename": "lingo-12-explore-built-from-within-and-lookalikes.webp",
+      "projectFilename": "explore-built-from-within-and-lookalikes.webp",
+      "enabledByDefault": true,
+      "preparation": "Opens scrolled to Built from within.",
+      "actions": [
+        { "type": "wait-for-selector", "selector": "#built-from-within-heading" },
+        { "type": "scroll-to", "selector": "#built-from-within-heading" }
+      ]
+    },
+    {
+      "id": "explore-most-domains-and-longest",
+      "label": "Explore: most domains and longest",
+      "path": "/explore",
+      "filename": "lingo-13-explore-most-domains-and-longest.webp",
+      "projectFilename": "explore-most-domains-and-longest.webp",
+      "enabledByDefault": true,
+      "preparation": "Opens scrolled to Most domains.",
+      "actions": [
+        { "type": "wait-for-selector", "selector": "#most-domains-heading" },
+        { "type": "scroll-to", "selector": "#most-domains-heading" }
+      ]
+    },
+    {
+      "id": "quiz-overview",
+      "label": "Quiz",
+      "path": "/quiz",
+      "filename": "lingo-14-quiz-overview.webp",
+      "projectFilename": "quiz-overview.webp",
+      "enabledByDefault": true,
+      "actions": [{ "type": "wait-for-selector", "selector": "#quiz-mode-heading" }]
+    },
+    {
+      "id": "quiz-starter-round",
+      "label": "Quiz: starter round",
+      "path": "/quiz?mode=starter",
+      "filename": "lingo-15-quiz-starter-round.webp",
+      "projectFilename": "quiz-starter-round.webp",
+      "enabledByDefault": true,
+      "preparation": "Opens a Starter practice round on its first question. Choose an answer to show it marked.",
+      "actions": [{ "type": "wait-for-selector", "selector": ".quiz-option" }]
+    },
+    {
+      "id": "term-mom",
+      "label": "Term page: MOM",
+      "path": "/terms/mom",
+      "filename": "lingo-16-term-mom.webp",
+      "projectFilename": "term-mom.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "agency-govtech",
+      "label": "Agency page: GovTech",
+      "path": "/agencies/government-technology-agency",
+      "filename": "lingo-17-agency-govtech.webp",
+      "projectFilename": "agency-govtech.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "methodology-evidence",
+      "label": "Methodology: evidence labels",
+      "path": "/methodology",
+      "filename": "lingo-18-methodology-evidence.webp",
+      "projectFilename": "methodology-evidence.webp",
+      "enabledByDefault": true,
+      "preparation": "Opens scrolled to the evidence labels.",
+      "actions": [
+        { "type": "wait-for-selector", "selector": "#evidence-heading" },
+        { "type": "scroll-to", "selector": "#evidence-heading" }
+      ]
+    },
+    {
+      "id": "agencies",
+      "label": "Terms by agency",
+      "path": "/agencies",
+      "filename": "lingo-19-agencies.webp",
+      "enabledByDefault": false
+    },
+    {
+      "id": "labs",
+      "label": "Labs",
+      "path": "/labs",
+      "filename": "lingo-20-labs.webp",
+      "enabledByDefault": false
+    },
+    {
+      "id": "saved",
+      "label": "Saved terms",
+      "path": "/saved",
+      "filename": "lingo-21-saved.webp",
+      "enabledByDefault": false,
+      "preparation": "Saved is empty in a new Chrome profile. Save a few terms first."
+    }
+  ]
+}

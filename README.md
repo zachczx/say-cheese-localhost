@@ -162,6 +162,25 @@ the latest images. Enable **Save each run in its own folder** to keep earlier ru
 then writes beneath a local date and time folder, for example
 `Downloads/say-cheese-localhost/demo/2026-10-13_014502/`.
 
+## Copy images to your project
+
+Images always save to Downloads first. After reviewing them, choose **Copy to project…** below the
+shot queue to copy the ones you select into your project, under the name each shot's
+`projectFilename` gives. The button only appears for profiles that set one.
+
+1. Choose the folder that holds the project's images. Chrome needs you to pick it, so a profile
+   cannot set it. Say Cheese remembers the folder for each profile.
+2. Check the list. Each image says whether it is a new file or replaces one, and points out when
+   the current file has a different size. Nothing is selected for you.
+3. Select images and choose **Copy**. An image is not copied if its file in the project changed
+   after the list loaded.
+
+Chrome may ask you to allow access to the folder again. Images can be copied until the controller
+closes or the project changes. With extra viewports, only the main viewport's image can be copied.
+PNG images are copied with a `.png` extension, so they do not replace a `.webp` file.
+
+## Closing the controller
+
 Closing the controller during a run asks for confirmation first. If it closes anyway, the
 background worker detaches the debugger and closes that run's capture window. The next
 controller to open also cleans up any capture window left behind.

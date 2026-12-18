@@ -39,6 +39,8 @@ export interface Shot {
   label: string;
   path: string;
   filename: string;
+  /** Name this image has in the project it is copied to. Without one, it cannot be copied. */
+  projectFilename?: string;
   enabledByDefault: boolean;
   preparation?: string;
   ready?: ReadyCondition[];
@@ -155,6 +157,7 @@ export function validateProfile(
   const viewportIds = new Set(viewports.map((viewport) => viewport.id));
   const shotIds = new Set<string>();
   const filenames = new Set<string>();
+  const projectFilenames = new Set<string>();
 
   if (!profile.id.trim()) errors.push('Profile ID is required.');
   if (!profile.label.trim()) errors.push(`Profile "${profile.id}" needs a label.`);
@@ -209,6 +212,16 @@ export function validateProfile(
 
     if (!isSafeFilename(shot.filename) || !shot.filename.toLowerCase().endsWith('.webp')) {
       errors.push(`Shot "${shot.id}" has an unsafe filename.`);
+    }
+    if (shot.projectFilename !== undefined) {
+      const normalized = shot.projectFilename.toLocaleLowerCase('en-US');
+      if (!isSafeFilename(shot.projectFilename) || !normalized.endsWith('.webp')) {
+        errors.push(`Shot "${shot.id}" has an unsafe project filename.`);
+      }
+      if (projectFilenames.has(normalized)) {
+        errors.push(`Duplicate project filename "${shot.projectFilename}".`);
+      }
+      projectFilenames.add(normalized);
     }
     if (!isOriginRelativePath(shot.path)) {
       errors.push(`Shot "${shot.id}" must use a same-origin absolute path.`);
@@ -351,6 +364,9 @@ function validateShotShape(shot: unknown, index: number): string[] {
   }
   if (typeof shot.enabledByDefault !== 'boolean') {
     errors.push(`${name} needs "enabledByDefault" set to true or false.`);
+  }
+  if (shot.projectFilename !== undefined && typeof shot.projectFilename !== 'string') {
+    errors.push(`${name} "projectFilename" must be a string.`);
   }
   if (shot.preparation !== undefined && typeof shot.preparation !== 'string') {
     errors.push(`${name} "preparation" must be a string.`);

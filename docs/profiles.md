@@ -29,6 +29,7 @@ and name the manifest. `src/profiles/demo/manifest.json` is a small working exam
 | `label`            | Yes      | Name shown in the shot queue.                                                                                                                   |
 | `path`             | Yes      | Same-origin absolute path, for example `/app/tasks?view=week`.                                                                                  |
 | `filename`         | Yes      | Output file name ending in `.webp`, unique within the profile. No folders.                                                                      |
+| `projectFilename`  | No       | Name the image has in your project, ending in `.webp` and unique within the profile. Shots with one can be copied with **Copy to project**.     |
 | `enabledByDefault` | Yes      | Whether the shot starts selected.                                                                                                               |
 | `preparation`      | No       | Hint shown while the user prepares the shot manually.                                                                                           |
 | `ready`            | No       | Conditions to wait for before the actions: `selector` or `url` (with `*` wildcards).                                                            |
