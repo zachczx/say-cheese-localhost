@@ -380,3 +380,96 @@ test.describe('a page that asks before it unloads', () => {
     await expect.poll(() => guardedPages(context).length, { timeout: 15_000 }).toBe(0);
   });
 });
+
+test('copies reviewed images into a remembered project folder', async ({ controller }) => {
+  // The folder picker is native UI, so stand in a real folder from the browser's private storage.
+  const usePrivateFolder = () =>
+    controller.evaluate(() => {
+      (globalThis as unknown as { showDirectoryPicker: unknown }).showDirectoryPicker = async () =>
+        (await navigator.storage.getDirectory()).getDirectoryHandle('screenshots', {
+          create: true,
+        });
+    });
+  const projectFiles = () =>
+    controller.evaluate(async () => {
+      const root = await navigator.storage.getDirectory();
+      const folder = await root.getDirectoryHandle('screenshots');
+      const sizes: Record<string, string> = {};
+      for await (const [name, handle] of (
+        folder as unknown as { entries(): AsyncIterable<[string, FileSystemFileHandle]> }
+      ).entries()) {
+        const bitmap = await createImageBitmap(await handle.getFile());
+        sizes[name] = `${bitmap.width} × ${bitmap.height}`;
+      }
+      return sizes;
+    });
+  const shot = (id: string, projectFilename?: string) => ({
+    id,
+    label: id,
+    path: '/fixture/',
+    filename: `demo-01-${id}.webp`,
+    projectFilename,
+    enabledByDefault: true,
+  });
+  await usePrivateFolder();
+  await controller.getByLabel('Profile manifest file').setInputFiles({
+    name: 'project.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        id: 'project',
+        label: 'Project',
+        defaultBaseUrl: FIXTURE_ORIGIN,
+        outputDirectory: 'say-cheese-localhost/project',
+        defaultViewport: 'phone',
+        shots: [shot('home', 'home.webp'), shot('about', 'about.webp'), shot('private')],
+      }),
+    ),
+  });
+  await expect(controller.getByText('Imported "Project".')).toBeVisible();
+  const open = controller.getByRole('button', { name: 'Copy to project…' });
+  await expect(open).toBeDisabled();
+  await controller.getByRole('checkbox', { name: /Prepare each shot manually/ }).uncheck();
+  // The extra viewport is captured last, and must not be what gets copied.
+  await controller.getByText('Also capture at').click();
+  await controller.getByRole('checkbox', { name: 'Desktop — 1440 × 1000' }).check();
+  await controller.getByRole('button', { name: 'Capture 3 shots' }).click();
+  await expect(controller.locator(footer)).toContainText('6 images saved', { timeout: 90_000 });
+
+  await open.click();
+  const dialog = controller.getByRole('dialog', { name: 'Copy to project' });
+  await dialog.getByRole('button', { name: 'Choose folder…' }).click();
+  await expect(dialog.getByText('None of these images are in this folder yet.')).toBeVisible();
+  await expect(dialog.getByRole('checkbox')).toHaveCount(2);
+  await dialog.getByRole('checkbox', { name: 'Copy home' }).check();
+  await dialog.getByRole('button', { name: 'Copy 1 image' }).click();
+  await expect(dialog.getByText('Copied 1 image.')).toBeVisible();
+  expect(await projectFiles()).toEqual({ 'home.webp': '1290 × 2796' });
+
+  // The folder survives a reload. A file of another size is pointed out before it is replaced.
+  await controller.reload();
+  await controller.evaluate(async () => {
+    const canvas = new OffscreenCanvas(10, 10);
+    canvas.getContext('2d');
+    const root = await navigator.storage.getDirectory();
+    const folder = await root.getDirectoryHandle('screenshots');
+    const file = await (
+      await folder.getFileHandle('about.webp', { create: true })
+    ).createWritable();
+    await file.write(await canvas.convertToBlob({ type: 'image/webp' }));
+    await file.close();
+  });
+  await controller.getByRole('button', { name: 'Capture 3 shots' }).click();
+  await expect(controller.locator(footer)).toContainText('6 images saved', { timeout: 90_000 });
+  await open.click();
+  await expect(dialog.getByText('Folder: screenshots')).toBeVisible();
+  await expect(dialog.getByText('Replaces file')).toHaveCount(2);
+  await expect(dialog.getByText('The current file is 10 × 10.')).toHaveCount(1);
+  await dialog.getByRole('button', { name: 'Select all' }).click();
+  await dialog.getByRole('button', { name: 'Copy 2 images' }).click();
+  await expect(dialog.getByText('Copied 2 images.')).toBeVisible();
+  expect(await projectFiles()).toEqual({
+    'home.webp': '1290 × 2796',
+    'about.webp': '1290 × 2796',
+  });
+});

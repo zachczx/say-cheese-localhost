@@ -58,7 +58,7 @@ The implementation brief defines the capture workflow, Chrome architecture, prof
 - Profiles stay declarative and project-specific while the capture engine stays reusable.
 - Every long-running action exposes clear state, recovery, and cleanup behavior.
 - Deterministic output matters more than hidden automation or format continuity.
-- Promotion into a portfolio remains a deliberate human review step.
+- Promotion into a portfolio remains a deliberate human review step. Images save to Downloads first, and copying them into a project needs a folder the user picked and images the user selected.
 
 ## Accessibility & Inclusion
 

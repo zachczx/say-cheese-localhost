@@ -23,6 +23,7 @@ describe('bundled profile loading', () => {
       'local-demo',
       'cubby',
       'cubby-desktop',
+      'lingo',
     ]);
   });
 

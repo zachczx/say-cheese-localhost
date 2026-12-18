@@ -8,7 +8,7 @@
     type ShotStatus,
   } from '../capture/job';
   import { DEFAULT_TIMEZONE, type ColorScheme } from '../capture/emulation';
-  import type { ImageFormat } from '../capture/screenshot';
+  import { outputFilename, type ImageFormat } from '../capture/screenshot';
   import { runFolderName } from '../storage/run-folder';
   import { closeOrphanedCaptureWindows } from '../capture/orphans';
   import { CAPTURE_COMMAND } from '../commands';
@@ -33,6 +33,8 @@
     savePreferences,
     type Preferences,
   } from '../storage/preferences';
+  import type { ProjectImage } from '../storage/project-copy';
+  import { forgetProjectFolder } from '../storage/project-folder';
   import { loadCaptureLog, saveCaptureLog, type CaptureLog } from '../storage/captures';
   import {
     DEFAULT_PAGE_ZOOM_PERCENT,
@@ -42,6 +44,7 @@
   import IconCamera from '~icons/lucide/camera';
   import IconDownload from '~icons/lucide/download';
   import IconInfo from '~icons/lucide/info';
+  import CopyDialog from './components/CopyDialog.svelte';
   import ConnectionStatus from './components/ConnectionStatus.svelte';
   import ManualPreparation from './components/ManualPreparation.svelte';
   import PreviewDialog from './components/PreviewDialog.svelte';
@@ -99,6 +102,10 @@
   let framingSuggestions = $state<Record<string, string>>({});
   // Last image saved for each shot in this controller session, as a data URL.
   let previews = $state<Record<string, string>>({});
+  // Images that can be copied to the project, by shot. Only the main viewport's
+  // image is kept, so an extra viewport never replaces it under the same name.
+  let projectImages = $state.raw<Record<string, ProjectImage>>({});
+  let copyDialog = $state<ReturnType<typeof CopyDialog>>();
   // When each shot was last saved, across sessions. Keyed by profile, then shot.
   let captureLog = $state<CaptureLog>({});
   let captureLogWriteQueue = Promise.resolve();
@@ -126,6 +133,8 @@
       (id) => !['complete', 'skipped'].includes(shotStates[id]?.status ?? 'pending'),
     ),
   );
+  const copiesToProject = $derived(profile.shots.some((shot) => shot.projectFilename));
+  const copyableImages = $derived(profile.shots.flatMap((shot) => projectImages[shot.id] ?? []));
   const previewShot = $derived(profile.shots.find((shot) => shot.id === previewShotId));
   const viewport = $derived(
     VIEWPORTS.find((candidate) => candidate.id === viewportId) ?? VIEWPORTS[0],
@@ -312,6 +321,7 @@
       delete preferences.knownShots[removed.id];
       delete preferences.framings[removed.id];
     }
+    void forgetProjectFolder(removed.id).catch(() => undefined);
     importMessage = `Removed "${removed.label}".`;
     switchProfile(initialProfile.id);
   }
@@ -518,6 +528,7 @@
       return;
     }
     if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && ready && !running) {
+      if (copyDialog?.isOpen()) return;
       event.preventDefault();
       void startCapture(selectedShots());
     }
@@ -525,10 +536,13 @@
 
   // A full-resolution data URL holds several MB of base64 per shot for the whole
   // session. A Blob keeps the bytes once, and its object URL is revoked when replaced.
-  async function showPreview(shotId: string, dataUrl: string): Promise<void> {
+  async function showPreview(shot: Shot, dataUrl: string, mainViewport: boolean): Promise<void> {
+    const shotId = shot.id;
     let url = dataUrl;
     try {
-      url = URL.createObjectURL(await (await fetch(dataUrl)).blob());
+      const blob = await (await fetch(dataUrl)).blob();
+      url = URL.createObjectURL(blob);
+      if (mainViewport) keepForProject(shot, blob);
     } catch {
       // Fall back to the data URL; the preview still works, it just costs more memory.
     }
@@ -537,7 +551,25 @@
     if (previous) URL.revokeObjectURL(previous);
   }
 
+  function keepForProject(shot: Shot, blob: Blob): void {
+    if (!shot.projectFilename) return;
+    const previous = projectImages[shot.id];
+    projectImages = {
+      ...projectImages,
+      [shot.id]: {
+        shotId: shot.id,
+        label: shot.label,
+        filename: outputFilename(shot.projectFilename, blob.type === 'image/png' ? 'png' : 'webp'),
+        blob,
+        url: URL.createObjectURL(blob),
+      },
+    };
+    if (previous) URL.revokeObjectURL(previous.url);
+  }
+
   function clearPreviews(): void {
+    for (const image of Object.values(projectImages)) URL.revokeObjectURL(image.url);
+    projectImages = {};
     for (const url of Object.values(previews)) URL.revokeObjectURL(url);
     previews = {};
   }
@@ -621,7 +653,8 @@
             framingSuggestions[shotId] = heading;
           },
           onShotSaved: (shotId, dataUrl) => {
-            void showPreview(shotId, dataUrl);
+            const shot = shots.find((candidate) => candidate.id === shotId);
+            if (shot) void showPreview(shot, dataUrl, passIndex === 0);
             recordCapture(shotId, pass.id);
           },
           onShotUpdate(update) {
@@ -1307,12 +1340,31 @@
 
       <footer class="capture-footer">
         <p>{footerSummary}</p>
+        {#if copiesToProject}
+          <button
+            class="quiet-button btn btn-outline btn-sm"
+            type="button"
+            disabled={running || copyableImages.length === 0}
+            title={copyableImages.length === 0
+              ? 'Capture an image first. Images can be copied until the controller closes.'
+              : undefined}
+            onclick={() => void copyDialog?.show()}
+          >
+            Copy to project…
+          </button>
+        {/if}
       </footer>
       <PreviewDialog
         bind:this={previewDialog}
         shot={previewShot}
         image={previewShot ? previews[previewShot.id] : undefined}
         onClosed={() => (previewShotId = undefined)}
+      />
+      <CopyDialog
+        bind:this={copyDialog}
+        profileId={profile.id}
+        profileLabel={profile.label}
+        images={copyableImages}
       />
     </section>
   </main>

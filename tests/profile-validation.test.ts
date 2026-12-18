@@ -211,6 +211,28 @@ describe('malformed manifests', () => {
     }
   });
 
+  it('rejects unsafe, duplicate, and non-string project filenames', () => {
+    const errorsFor = (...names: unknown[]) => {
+      const candidate = profile();
+      candidate.shots = names.map((projectFilename, index) => ({
+        ...candidate.shots[0]!,
+        id: `shot-${index}`,
+        filename: `shot-${index}.webp`,
+        projectFilename: projectFilename as string,
+      }));
+      return validateProfile(candidate, VIEWPORTS);
+    };
+    expect(errorsFor('home.webp', undefined)).toEqual([]);
+    expect(errorsFor('../home.webp', 'home.png')).toEqual([
+      'Shot "shot-0" has an unsafe project filename.',
+      'Shot "shot-1" has an unsafe project filename.',
+    ]);
+    expect(errorsFor('home.webp', 'HOME.webp')).toEqual([
+      'Duplicate project filename "HOME.webp".',
+    ]);
+    expect(errorsFor(7)).toEqual(['Shot "shot-0" "projectFilename" must be a string.']);
+  });
+
   it('reports missing fields and non-object shots', () => {
     expect(malformed(null)).toEqual(['The profile must be a JSON object.']);
     expect(malformed({ ...profile(), label: 3, shots: [7] })).toEqual([

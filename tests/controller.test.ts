@@ -22,21 +22,21 @@ let storageGetMock: Mock;
 let storageSetMock: Mock;
 const runtimeListeners = new Set<(message: unknown) => void>();
 
-function lingoFile(): File {
+function notesFile(): File {
   return new File(
     [
       JSON.stringify({
-        id: 'lingo',
-        label: 'Lingo',
+        id: 'notes',
+        label: 'Notes',
         defaultBaseUrl: 'http://127.0.0.1:5180',
-        outputDirectory: 'say-cheese-localhost/lingo',
+        outputDirectory: 'say-cheese-localhost/notes',
         defaultViewport: 'phone',
         shots: [
           { id: 'home', label: 'Home', path: '/', filename: 'home.webp', enabledByDefault: true },
         ],
       }),
     ],
-    'lingo.json',
+    'notes.json',
     { type: 'application/json' },
   );
 }
@@ -140,28 +140,28 @@ describe('controller', () => {
     render(App);
     await screen.findByRole('button', { name: 'Open 2 shots' });
     await fireEvent.change(screen.getByLabelText('Profile manifest file'), {
-      target: { files: [lingoFile()] },
+      target: { files: [notesFile()] },
     });
 
-    expect(await screen.findByText('Imported "Lingo".')).toBeTruthy();
-    expect((screen.getByLabelText('Project') as HTMLSelectElement).value).toBe('lingo');
-    expect(screen.getByRole('option', { name: 'Lingo (imported)' })).toBeTruthy();
+    expect(await screen.findByText('Imported "Notes".')).toBeTruthy();
+    expect((screen.getByLabelText('Project') as HTMLSelectElement).value).toBe('notes');
+    expect(screen.getByRole('option', { name: 'Notes (imported)' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Open 1 shot' })).toBeTruthy();
     expect(storageSetMock).toHaveBeenCalledWith({
-      'say-cheese-localhost.imported-profiles.v1': [expect.objectContaining({ id: 'lingo' })],
+      'say-cheese-localhost.imported-profiles.v1': [expect.objectContaining({ id: 'notes' })],
     });
 
     // A saved selection for the profile is forgotten along with it.
     await fireEvent.click(screen.getByRole('checkbox', { name: 'Select Home' }));
     await fireEvent.click(screen.getByRole('button', { name: 'Remove imported profile' }));
-    expect(await screen.findByText('Removed "Lingo".')).toBeTruthy();
+    expect(await screen.findByText('Removed "Notes".')).toBeTruthy();
     const savedPreferences = storageSetMock.mock.calls
       .map(([items]) => (items as Record<string, unknown>)['say-cheese-localhost.preferences.v1'])
       .filter(Boolean)
       .at(-1) as { selectedShots: Record<string, string[]> };
-    expect(savedPreferences.selectedShots).not.toHaveProperty('lingo');
+    expect(savedPreferences.selectedShots).not.toHaveProperty('notes');
     expect((screen.getByLabelText('Project') as HTMLSelectElement).value).toBe('local-demo');
-    expect(screen.queryByRole('option', { name: 'Lingo (imported)' })).toBeNull();
+    expect(screen.queryByRole('option', { name: 'Notes (imported)' })).toBeNull();
     vi.unstubAllGlobals();
   });
 
@@ -170,17 +170,17 @@ describe('controller', () => {
     render(App);
     await screen.findByRole('button', { name: 'Open 2 shots' });
     await fireEvent.change(screen.getByLabelText('Profile manifest file'), {
-      target: { files: [lingoFile()] },
+      target: { files: [notesFile()] },
     });
-    expect(await screen.findByText('Imported "Lingo".')).toBeTruthy();
+    expect(await screen.findByText('Imported "Notes".')).toBeTruthy();
 
     storageSetMock.mockImplementation(async (items: Record<string, unknown>) => {
       if ('say-cheese-localhost.imported-profiles.v1' in items) throw new Error('Quota exceeded');
     });
     await fireEvent.click(screen.getByRole('button', { name: 'Remove imported profile' }));
-    expect(await screen.findByText('"Lingo" could not be removed. Try again.')).toBeTruthy();
-    expect((screen.getByLabelText('Project') as HTMLSelectElement).value).toBe('lingo');
-    expect(screen.getByRole('option', { name: 'Lingo (imported)' })).toBeTruthy();
+    expect(await screen.findByText('"Notes" could not be removed. Try again.')).toBeTruthy();
+    expect((screen.getByLabelText('Project') as HTMLSelectElement).value).toBe('notes');
+    expect(screen.getByRole('option', { name: 'Notes (imported)' })).toBeTruthy();
     vi.unstubAllGlobals();
   });
 

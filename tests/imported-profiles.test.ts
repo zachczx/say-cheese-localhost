@@ -11,17 +11,17 @@ import type { CaptureProfile } from '../src/profiles/schema';
 
 function manifest(overrides: Record<string, unknown> = {}): string {
   return JSON.stringify({
-    id: 'lingo',
-    label: 'Lingo',
+    id: 'notes',
+    label: 'Notes',
     defaultBaseUrl: 'http://127.0.0.1:5180',
-    outputDirectory: 'say-cheese-localhost/lingo',
+    outputDirectory: 'say-cheese-localhost/notes',
     defaultViewport: 'phone',
     shots: [
       {
         id: 'home',
         label: 'Home',
         path: '/',
-        filename: 'lingo-01-home.webp',
+        filename: 'notes-01-home.webp',
         enabledByDefault: true,
       },
     ],
@@ -32,11 +32,11 @@ function manifest(overrides: Record<string, unknown> = {}): string {
 describe('profile import', () => {
   it('accepts a valid manifest and reports whether it replaces an earlier import', () => {
     const first = parseProfileImport(manifest(), PROFILES, []);
-    expect(first).toMatchObject({ profile: { id: 'lingo' }, replaced: false });
-    const again = parseProfileImport(manifest({ label: 'Lingo 2' }), PROFILES, [
+    expect(first).toMatchObject({ profile: { id: 'notes' }, replaced: false });
+    const again = parseProfileImport(manifest({ label: 'Notes 2' }), PROFILES, [
       (first as { profile: CaptureProfile }).profile,
     ]);
-    expect(again).toMatchObject({ profile: { label: 'Lingo 2' }, replaced: true });
+    expect(again).toMatchObject({ profile: { label: 'Notes 2' }, replaced: true });
   });
 
   it('rejects files that are not a profile', () => {
@@ -65,7 +65,7 @@ describe('profile import', () => {
     );
     expect(unsafe).toEqual({
       errors: expect.arrayContaining([
-        'Profile "lingo" has an unsafe output directory.',
+        'Profile "notes" has an unsafe output directory.',
         'Imported profiles cannot use requestReplacements, because replacement images must be bundled.',
       ]),
     });
@@ -122,25 +122,26 @@ describe('profile import', () => {
   });
 
   it('drops stored profiles that are invalid or now share a built-in ID', async () => {
-    const lingo = JSON.parse(manifest()) as CaptureProfile;
-    const stored = [lingo, { id: 'broken' }, { ...lingo, id: 'cubby' }, { ...lingo }];
+    const notes = JSON.parse(manifest()) as CaptureProfile;
+    const stored = [notes, { id: 'broken' }, { ...notes, id: 'cubby' }, { ...notes }];
     vi.stubGlobal('chrome', {
       storage: { local: { get: async (key: string) => ({ [key]: stored }) } },
     });
     await expect(loadImportedProfiles(PROFILES)).resolves.toEqual({
-      profiles: [lingo],
+      profiles: [notes],
       dropped: 3,
     });
     vi.unstubAllGlobals();
   });
 
   it('sorts imported profiles after ordered bundled profiles', () => {
-    const lingo = JSON.parse(manifest()) as CaptureProfile;
-    expect(sortProfiles([lingo, ...PROFILES]).map((profile) => profile.id)).toEqual([
+    const notes = JSON.parse(manifest()) as CaptureProfile;
+    expect(sortProfiles([notes, ...PROFILES]).map((profile) => profile.id)).toEqual([
       'local-demo',
       'cubby',
       'cubby-desktop',
       'lingo',
+      'notes',
     ]);
   });
 });

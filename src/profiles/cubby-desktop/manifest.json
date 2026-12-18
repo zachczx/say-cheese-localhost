@@ -12,6 +12,7 @@
       "label": "Dashboard",
       "path": "/app",
       "filename": "cubby-desktop-01-dashboard.webp",
+      "projectFilename": "dashboard-desktop.webp",
       "enabledByDefault": true
     },
     {
@@ -19,6 +20,7 @@
       "label": "Limits",
       "path": "/app/limits",
       "filename": "cubby-desktop-02-limits.webp",
+      "projectFilename": "limits-desktop.webp",
       "enabledByDefault": true
     },
     {
@@ -26,6 +28,7 @@
       "label": "Schedule",
       "path": "/app/schedule",
       "filename": "cubby-desktop-03-schedule.webp",
+      "projectFilename": "schedule-desktop.webp",
       "enabledByDefault": true
     },
     {
@@ -33,6 +36,7 @@
       "label": "Growing Up",
       "path": "/app/growing-up",
       "filename": "cubby-desktop-04-growing-up.webp",
+      "projectFilename": "growing-up-desktop.webp",
       "enabledByDefault": true
     },
     {
@@ -40,6 +44,7 @@
       "label": "Feed",
       "path": "/app/journal/moments",
       "filename": "cubby-desktop-05-feed.webp",
+      "projectFilename": "feed-desktop.webp",
       "enabledByDefault": true
     },
     {
@@ -47,6 +52,7 @@
       "label": "Play",
       "path": "/app/play",
       "filename": "cubby-desktop-06-play.webp",
+      "projectFilename": "play-desktop.webp",
       "enabledByDefault": true
     }
   ]

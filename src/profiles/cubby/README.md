@@ -91,8 +91,11 @@ others start cleared.
 32. `bus-driver-cab` — `/app/play/bus-driver`, then start a trip
 
 Files use the project-prefixed sequence `cubby-01-dashboard.webp` through `cubby-32-bus-driver-cab.webp`,
-so their order and source stay clear outside the output folder. The case study stores them
-without the prefix, for example `dashboard.webp`, so rename them when copying them over.
+so their order and source stay clear outside the output folder. To update the
+case study, use **Copy to project…** and choose `src/lib/screenshots/cubby` in the site's
+repository. It copies each image under the site's name, for example `dashboard.webp`, or
+`dashboard-desktop.webp` from **Cubby desktop**. Shots 25–30 are not on the site, so they are not
+offered.
 `dashboard-recent` keeps its ID and file name because the case study uses them, although Cubby
 replaced Recent with Quick log. The `gym-*` IDs and file names predate Cubby's rename to
 Workouts. They are kept so saved selections still line up. Travel left Cubby in October 2026, so it has no shot. Recap has none
