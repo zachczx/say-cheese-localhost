@@ -7,7 +7,7 @@
   "outputDirectory": "say-cheese-localhost/cubby",
   "defaultViewport": "phone",
   "timeouts": {
-    "shotMs": 150000
+    "shotMs": 240000
   },
   "shots": [
     {
@@ -360,7 +360,8 @@
       "actions": [
         {
           "type": "wait-for-selector",
-          "selector": "#pick-bus, button.surface-padded"
+          "selector": "#pick-bus, button.surface-padded",
+          "timeoutMs": 125000
         },
         {
           "type": "click",
@@ -549,11 +550,12 @@
       "filename": "cubby-32-bus-driver-cab.webp",
       "projectFilename": "bus-driver-cab.webp",
       "enabledByDefault": true,
-      "preparation": "Starts bus 7 from Orchard and shows the map. Only one bus drives at a time, so a new run may have to wait 2 minutes.",
+      "preparation": "Starts bus 7 from Orchard and shows the map. Waits up to 2 minutes when an earlier run still holds the bus.",
       "actions": [
         {
           "type": "wait-for-selector",
-          "selector": "#pick-bus, button.surface-padded"
+          "selector": "#pick-bus, button.surface-padded",
+          "timeoutMs": 125000
         },
         {
           "type": "click",

@@ -92,6 +92,21 @@ it('releases a local request redirected to an optional remote service', async ()
   await ready;
 });
 
+it('does not wait for a worker script, whose finish the page never hears', async () => {
+  emit({
+    method: 'Network.requestWillBeSent',
+    params: {
+      requestId: 'worker',
+      loaderId: '',
+      type: 'Script',
+      request: { url: 'http://127.0.0.1:5173/map-worker.mjs' },
+    },
+  });
+  const ready = expect(tracker.waitForQuiet()).resolves.toBeUndefined();
+  await vi.advanceTimersByTimeAsync(500);
+  await ready;
+});
+
 it('preserves cancellation instead of reporting a readiness failure', async () => {
   request('api', 'Fetch', 'http://localhost:8080/trips');
   const controller = new AbortController();

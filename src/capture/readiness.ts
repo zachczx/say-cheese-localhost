@@ -72,6 +72,8 @@ export class NetworkQuietTracker {
         return;
       }
       if (!['http:', 'https:'].includes(url.protocol)) return;
+      // A worker's own script has no loader, and its finish goes to the worker, not this page.
+      if (type === 'Script' && event.params.loaderId === '') return;
       const local = isLoopbackHostname(url.hostname);
       // Visible images/fonts have their own readiness gate. Remote API calls
       // (analytics, optional services) must not hold a localhost capture open.

@@ -41,7 +41,7 @@ the drive to the pickup, and `bus-driver-cab` drives bus 7 from Orchard. Rides a
 capture the trip again for another road. LTA's route list can take a minute to load after the API
 starts. A running game asks before its page closes, and Say Cheese accepts that prompt when it
 opens the next shot or closes the window. Cubby lets one bus drive at a time and can hold the last
-one for 2 minutes, so wait before capturing it again.
+one for 2 minutes, and the bus shots wait for it.
 
 Screen Timer is captured stopped on purpose. A started timer is shared with the household, so
 its countdown bar would cover every later shot until it ended.
