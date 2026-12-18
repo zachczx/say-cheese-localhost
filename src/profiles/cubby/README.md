@@ -15,12 +15,12 @@ Then start the app:
 just dev
 ```
 
-Use `just dev maps` for the Beep and Bus Driver shots. It also reads OneMap and LTA, so the games
-run on Singapore's real streets and bus routes. Plain `just dev` keeps both off, and those shots
-then stop at the wait for the real map.
+`just dev` also reads OneMap and LTA, so the Beep and Bus Driver shots run on Singapore's real
+streets and bus routes. If it warns that a OneMap or LTA setting is missing, those shots stop at
+the wait for the real map or the bus list.
 
 `just dev` wipes and reseeds that database on every start, so seeded dates stay relative to
-today. Use `just dev keep`, or `just dev keep maps`, to start without wiping it. `just verify-test-db` checks the seed and
+today. Use `just dev keep` to start without wiping it. `just verify-test-db` checks the seed and
 is read-only.
 
 ## Capture
