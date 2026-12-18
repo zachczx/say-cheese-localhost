@@ -64,4 +64,13 @@ export const VIEWPORTS = [
     mobile: false,
     touch: false,
   },
+  {
+    id: 'desktop-4k',
+    label: 'Desktop, 4K image — 1920 × 1080',
+    width: 1920,
+    height: 1080,
+    deviceScaleFactor: 2,
+    mobile: false,
+    touch: false,
+  },
 ] as const satisfies readonly ViewportPreset[];

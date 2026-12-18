@@ -28,9 +28,22 @@ const caseStudyShots = [
   'vouchers',
   'growing-up',
   'feed',
+  'play',
+  'beep',
+  'beep-driver',
+  'bus-driver',
 ];
 
-const appCoverageShots = ['gym-exercise', 'timeline', 'calendar', 'household', 'track', 'apps'];
+const appCoverageShots = [
+  'gym-exercise',
+  'timeline',
+  'calendar',
+  'household',
+  'track',
+  'apps',
+  'beep-driver-trip',
+  'bus-driver-cab',
+];
 
 const shotOrder = [...caseStudyShots, ...appCoverageShots];
 
@@ -61,6 +74,24 @@ describe('Cubby shot curation', () => {
 
   it('uses Workouts routes rather than the redirecting Gym ones', () => {
     expect(cubbyShots.filter((shot) => shot.path.startsWith('/app/gym'))).toEqual([]);
+  });
+
+  it('captures the desktop screens at 3840 × 2160 into their own folder', () => {
+    const desktop = PROFILES.find((profile) => profile.id === 'cubby-desktop')!;
+    const viewport = VIEWPORTS.find((candidate) => candidate.id === desktop.defaultViewport)!;
+    expect([
+      viewport.width * viewport.deviceScaleFactor,
+      viewport.height * viewport.deviceScaleFactor,
+    ]).toEqual([3840, 2160]);
+    expect(desktop.outputDirectory).toBe('say-cheese-localhost/cubby-desktop');
+    expect(desktop.shots.map((shot) => shot.id)).toEqual([
+      'dashboard',
+      'limits',
+      'schedule',
+      'growing-up',
+      'feed',
+      'play',
+    ]);
   });
 
   it('is valid profile data before Cubby activation', () => {

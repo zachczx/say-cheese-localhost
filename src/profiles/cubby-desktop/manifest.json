@@ -1,0 +1,53 @@
+{
+  "id": "cubby-desktop",
+  "label": "Cubby desktop",
+  "order": 11,
+  "defaultBaseUrl": "http://127.0.0.1:5173",
+  "baseUrlHint": "Cubby QA: use 127.0.0.1:5173 with a verified household seed.",
+  "outputDirectory": "say-cheese-localhost/cubby-desktop",
+  "defaultViewport": "desktop-4k",
+  "shots": [
+    {
+      "id": "dashboard",
+      "label": "Dashboard",
+      "path": "/app",
+      "filename": "cubby-desktop-01-dashboard.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "limits",
+      "label": "Limits",
+      "path": "/app/limits",
+      "filename": "cubby-desktop-02-limits.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "schedule",
+      "label": "Schedule",
+      "path": "/app/schedule",
+      "filename": "cubby-desktop-03-schedule.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "growing-up",
+      "label": "Growing Up",
+      "path": "/app/growing-up",
+      "filename": "cubby-desktop-04-growing-up.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "feed",
+      "label": "Feed",
+      "path": "/app/journal/moments",
+      "filename": "cubby-desktop-05-feed.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "play",
+      "label": "Play",
+      "path": "/app/play",
+      "filename": "cubby-desktop-06-play.webp",
+      "enabledByDefault": true
+    }
+  ]
+}

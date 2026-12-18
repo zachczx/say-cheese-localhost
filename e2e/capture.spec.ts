@@ -1,5 +1,8 @@
 import { readFileSync } from 'node:fs';
 
+import type { BrowserContext, Page } from '@playwright/test';
+
+import { FIXTURE_ORIGIN } from '../playwright.config';
 import {
   expect,
   FIXTURE_CARD_POINT,
@@ -259,4 +262,121 @@ test('an imported profile captures like a bundled one', async ({ controller }) =
   );
   // The profile's default desktop viewport applies: 1440 × 1000 at 1× DPR.
   expect(await savedImages(controller)).toEqual([{ width: 1440, height: 1000 }]);
+});
+
+test('optional clicks skip missing elements and the 4K desktop preset saves 3840 × 2160', async ({
+  controller,
+}) => {
+  const shot = (id: string, actions: object[]) => ({
+    id,
+    label: id,
+    path: '/fixture/',
+    filename: `${id}.webp`,
+    enabledByDefault: true,
+    actions,
+  });
+  await controller.getByLabel('Profile manifest file').setInputFiles({
+    name: 'optional.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        id: 'optional-click',
+        label: 'Optional click',
+        defaultBaseUrl: 'http://127.0.0.1:5199',
+        outputDirectory: 'say-cheese-localhost/optional',
+        defaultViewport: 'desktop-4k',
+        shots: [
+          shot('skipped', [{ type: 'click', text: 'Not on this page', optional: true }]),
+          shot('required', [{ type: 'click', text: 'Not on this page' }]),
+          shot('matched', [{ type: 'click', text: 'Stable route', optional: true }]),
+        ],
+      }),
+    ),
+  });
+  await expect(controller.getByText('Imported "Optional click".')).toBeVisible();
+  await controller.getByRole('checkbox', { name: /Prepare each shot manually/ }).uncheck();
+  await controller.getByRole('button', { name: 'Capture 3 shots' }).click();
+
+  await expect(controller.locator('#shot-error-required')).toContainText(
+    'No visible element has this text',
+    { timeout: 90_000 },
+  );
+  await expect(controller.locator(footer)).toContainText('Completed shots were downloaded', {
+    timeout: 90_000,
+  });
+  expect(await savedImages(controller)).toEqual([
+    { width: 3840, height: 2160 },
+    { width: 3840, height: 2160 },
+  ]);
+});
+
+test.describe('a page that asks before it unloads', () => {
+  const guardedPages = (context: BrowserContext) =>
+    context.pages().filter((page) => page.url().includes('/fixture/?guard'));
+
+  /** Opens the guarded shot and uses the page, because Chrome only asks after a real click. */
+  async function openGuardedShot(context: BrowserContext, controller: Page): Promise<void> {
+    const shot = (id: string, path: string) => ({
+      id,
+      label: id,
+      path,
+      filename: `${id}.webp`,
+      enabledByDefault: true,
+    });
+    await controller.getByLabel('Profile manifest file').setInputFiles({
+      name: 'guarded.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({
+          id: 'guarded',
+          label: 'Guarded',
+          defaultBaseUrl: FIXTURE_ORIGIN,
+          outputDirectory: 'say-cheese-localhost/guarded',
+          defaultViewport: 'phone',
+          shots: [shot('guarded', '/fixture/?guard'), shot('next', '/fixture/')],
+        }),
+      ),
+    });
+    await expect(controller.getByText('Imported "Guarded".')).toBeVisible();
+    await controller.getByRole('button', { name: 'Open 2 shots' }).click();
+    await expect(controller.getByRole('button', { name: 'Capture current view' })).toBeVisible({
+      timeout: 60_000,
+    });
+    const [page] = guardedPages(context);
+    // Playwright answers dialogs by itself unless something listens for them.
+    page!.on('dialog', () => undefined);
+    await page!.mouse.click(20, 200);
+  }
+
+  test('does not block the next shot', async ({ context, controller }) => {
+    await openGuardedShot(context, controller);
+    await controller.getByRole('button', { name: 'Capture current view' }).click();
+    await expect(controller.locator('.manual-copy strong')).toHaveText('next', {
+      timeout: 30_000,
+    });
+    await expect(controller.getByRole('button', { name: 'Capture current view' })).toBeVisible({
+      timeout: 30_000,
+    });
+    await controller.getByRole('button', { name: 'Skip shot' }).click();
+    await expect(controller.locator(footer)).toContainText('1 image saved', { timeout: 30_000 });
+  });
+
+  test('does not keep the capture window open when the run stops', async ({
+    context,
+    controller,
+  }) => {
+    await openGuardedShot(context, controller);
+    await controller.getByRole('button', { name: /^Stop/ }).click();
+    await expect.poll(() => guardedPages(context).length, { timeout: 15_000 }).toBe(0);
+    await expect(controller.getByRole('button', { name: 'Open 2 shots' })).toBeEnabled();
+  });
+
+  test('does not keep the capture window open when the controller closes', async ({
+    context,
+    controller,
+  }) => {
+    await openGuardedShot(context, controller);
+    await controller.close();
+    await expect.poll(() => guardedPages(context).length, { timeout: 15_000 }).toBe(0);
+  });
 });

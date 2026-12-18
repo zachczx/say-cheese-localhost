@@ -27,7 +27,8 @@ export interface ElementTarget {
 
 export type CaptureAction =
   | ({ type: 'wait-for-selector'; timeoutMs?: number } & ElementTarget)
-  | ({ type: 'click' } & ElementTarget)
+  /** An optional click is skipped when its element is not on the page. It does not wait. */
+  | ({ type: 'click'; optional?: boolean } & ElementTarget)
   | { type: 'select-index'; selector: string; index: number }
   | ({ type: 'scroll-to'; topOffset?: number } & ElementTarget)
   | { type: 'wait-for-url'; pattern: string; timeoutMs?: number }
@@ -383,6 +384,13 @@ function validateShotShape(shot: unknown, index: number): string[] {
     } else {
       shot.actions.forEach((action: unknown, actionIndex) => {
         const label = `${name} action ${actionIndex + 1}`;
+        if (isRecord(action) && action.optional !== undefined) {
+          if (action.type !== 'click') {
+            errors.push(`${label} cannot be optional; only a click can.`);
+          } else if (typeof action.optional !== 'boolean') {
+            errors.push(`${label} "optional" must be true or false.`);
+          }
+        }
         if (!isRecord(action) || !actionTypes.has(action.type as CaptureAction['type'])) {
           const type = isRecord(action) ? ` "${String(action.type)}"` : '';
           errors.push(`${label} uses an unsupported type${type}.`);

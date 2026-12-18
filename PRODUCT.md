@@ -35,7 +35,7 @@ Say Cheese Localhost is a focused capture controller for local applications: pro
 - Chrome Manifest V3 with `debugger`, `downloads`, and `storage` permissions; avoid broad host permissions.
 - Project profiles are validated data and cannot execute arbitrary JavaScript.
 - Viewport presets cover iPhone 14 Pro Max (430 x 932 at DPR 3, the default),
-  standard and compact iPhones, Android, tablet, laptop, and desktop sizes.
+  standard and compact iPhones, Android, tablet, laptop, and desktop sizes, including 1920 x 1080 at DPR 2.
 - Captures support ordered readiness checks and declarative actions, bounded timeouts, continue-on-error, retry, stop, and reliable debugger cleanup.
 - Captures bypass service workers, pin the timezone to Asia/Singapore, disable motion and caret rendering, and preserve manual framing; only batch preparation resets scroll.
 - No production databases, production authentication cookies, automatic repository writes, native messaging, video capture, or screenshot comparison infrastructure.

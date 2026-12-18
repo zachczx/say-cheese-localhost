@@ -118,6 +118,10 @@
     <script type="module">
       const details = new URLSearchParams(location.search).get('state') === 'details';
       document.documentElement.dataset.state = details ? 'details' : 'overview';
+      // Asks before unloading, as an app does while a game or a draft is open.
+      if (new URLSearchParams(location.search).has('guard')) {
+        addEventListener('beforeunload', (event) => event.preventDefault());
+      }
       document.querySelector('#timezone').textContent = new Intl.DateTimeFormat('en-SG', {
         dateStyle: 'full',
         timeStyle: 'long',

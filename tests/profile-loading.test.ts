@@ -19,7 +19,11 @@ function profile(id: string, label: string, order?: number): CaptureProfile {
 
 describe('bundled profile loading', () => {
   it('discovers every manifest and keeps the local demo first', () => {
-    expect(PROFILES.map((candidate) => candidate.id)).toEqual(['local-demo', 'cubby']);
+    expect(PROFILES.map((candidate) => candidate.id)).toEqual([
+      'local-demo',
+      'cubby',
+      'cubby-desktop',
+    ]);
   });
 
   it('orders by order, then label, with unordered profiles last', () => {

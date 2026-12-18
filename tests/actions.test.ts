@@ -59,6 +59,13 @@ describe('runActions', () => {
     expect(mockDriver.click).toHaveBeenCalledOnce();
   });
 
+  it('passes the optional flag to clicks', async () => {
+    const mockDriver = driver();
+    const action = { type: 'click', text: 'One phone', optional: true } as const;
+    await runActions([action], mockDriver);
+    expect(mockDriver.click).toHaveBeenCalledWith(action, true);
+  });
+
   it('collapses whitespace in target text', () => {
     expect(normalizeText('\n Ready\t to   use \n')).toBe('Ready to use');
   });

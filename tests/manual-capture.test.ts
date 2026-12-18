@@ -27,6 +27,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../src/capture/debugger', () => ({
   DebuggerSession: class {
     attached = true;
+    target = { tabId: 2 };
     attach = vi.fn();
     send = mocks.send;
     onDetach = vi.fn();
