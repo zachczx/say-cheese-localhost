@@ -5,9 +5,8 @@ import { VIEWPORTS } from '../src/profiles/viewports';
 
 const cubbyShots = PROFILES.find((profile) => profile.id === 'cubby')!.shots;
 
-// Screenshots the case study refresh uses, in chapter order. These start selected, so a
-// default run covers the site. Every other shot is app coverage and starts cleared.
-const caseStudyShots = [
+// The shots' numbered order, which file names depend on.
+const numberedFirst = [
   'dashboard',
   'dashboard-recent',
   'tasks',
@@ -45,7 +44,16 @@ const appCoverageShots = [
   'bus-driver-cab',
 ];
 
-const shotOrder = [...caseStudyShots, ...appCoverageShots];
+const shotOrder = [...numberedFirst, ...appCoverageShots];
+
+// Screenshots the case study uses. These start selected, so a default run covers the site.
+const setupShots = ['beep-driver', 'bus-driver'];
+const caseStudyShots = [
+  ...numberedFirst.filter((id) => !setupShots.includes(id)),
+  'timeline',
+  'beep-driver-trip',
+  'bus-driver-cab',
+];
 
 describe('Cubby shot curation', () => {
   it('registers Cubby as a selectable capture profile', () => {
@@ -97,7 +105,7 @@ describe('Cubby shot curation', () => {
   it('gives site images names that phone and desktop never share', () => {
     const desktop = PROFILES.find((profile) => profile.id === 'cubby-desktop')!.shots;
     const named = cubbyShots.filter((shot) => shot.projectFilename).map((shot) => shot.id);
-    expect(named).toEqual([...caseStudyShots, 'beep-driver-trip', 'bus-driver-cab']);
+    expect(named).toEqual([...numberedFirst, 'timeline', 'beep-driver-trip', 'bus-driver-cab']);
     expect(cubbyShots[0]!.projectFilename).toBe('dashboard.webp');
     expect(desktop[0]!.projectFilename).toBe('dashboard-desktop.webp');
     const names = [...cubbyShots, ...desktop].flatMap((shot) => shot.projectFilename ?? []);
