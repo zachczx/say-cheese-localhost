@@ -6,6 +6,9 @@
   "baseUrlHint": "Cubby QA: use 127.0.0.1:5173 with a verified household seed.",
   "outputDirectory": "say-cheese-localhost/cubby",
   "defaultViewport": "phone",
+  "timeouts": {
+    "shotMs": 150000
+  },
   "shots": [
     {
       "id": "dashboard",
@@ -215,11 +218,11 @@
       "filename": "cubby-22-beep.webp",
       "projectFilename": "beep.webp",
       "enabledByDefault": true,
-      "preparation": "Opens Beep in Toy Town with a ride ready to book. Do not book it.",
+      "preparation": "Opens Beep on the real map with a ride to Singapore Zoo ready to book. Do not book it.",
       "actions": [
         {
           "type": "wait-for-selector",
-          "selector": "button[aria-label^=\"Settings:\"][aria-label*=\"Toy Town\"]"
+          "selector": "button[aria-label^=\"Settings:\"]"
         },
         {
           "type": "click",
@@ -229,19 +232,58 @@
         },
         {
           "type": "wait-for-selector",
-          "selector": "button[aria-label^=\"Settings:\"][aria-label*=\"Toy Town\"][aria-label*=\"1 phone\"]"
-        },
-        {
-          "type": "wait-for-selector",
-          "selector": "#ride-where-to + ul button"
+          "selector": "button[aria-label^=\"Settings:\"][aria-label*=\"1 phone\"]"
         },
         {
           "type": "click",
-          "selector": "#ride-where-to + ul button"
+          "selector": "button[aria-label^=\"Settings:\"]"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "[role=\"dialog\"] [data-value=\"sunny\"]"
+        },
+        {
+          "type": "click",
+          "selector": "[role=\"dialog\"] [data-value=\"sunny\"]"
+        },
+        {
+          "type": "click",
+          "selector": "[role=\"dialog\"] [data-value=\"real\"]"
+        },
+        {
+          "type": "click",
+          "selector": "[role=\"dialog\"] button[data-dialog-close]"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "button[aria-label^=\"Settings:\"][aria-label*=\"Real map\"]"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "div:not(.invisible) > .street-map",
+          "timeoutMs": 30000
+        },
+        {
+          "type": "delay",
+          "milliseconds": 500
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "#ride-where-to + ul button",
+          "text": "Singapore Zoo"
+        },
+        {
+          "type": "click",
+          "selector": "#ride-where-to + ul button",
+          "text": "Singapore Zoo"
         },
         {
           "type": "wait-for-selector",
           "selector": "#ride-book"
+        },
+        {
+          "type": "delay",
+          "milliseconds": 3000
         }
       ]
     },
@@ -251,12 +293,12 @@
       "path": "/app/play/driver",
       "filename": "cubby-23-beep-driver.webp",
       "projectFilename": "beep-driver.webp",
-      "enabledByDefault": true,
-      "preparation": "Opens Beep Driver in Toy Town, offline. Do not tap Go.",
+      "enabledByDefault": false,
+      "preparation": "Opens Beep Driver on the real map, offline. Do not tap Go.",
       "actions": [
         {
           "type": "wait-for-selector",
-          "selector": "button[aria-label^=\"Settings:\"][aria-label*=\"Toy Town\"]"
+          "selector": "button[aria-label^=\"Settings:\"]"
         },
         {
           "type": "click",
@@ -266,7 +308,44 @@
         },
         {
           "type": "wait-for-selector",
-          "selector": "button[aria-label^=\"Settings:\"][aria-label*=\"Toy Town\"][aria-label*=\"1 phone\"]"
+          "selector": "button[aria-label^=\"Settings:\"][aria-label*=\"1 phone\"]"
+        },
+        {
+          "type": "click",
+          "selector": "button[aria-label^=\"Settings:\"]"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "[role=\"dialog\"] [data-value=\"sunny\"]"
+        },
+        {
+          "type": "click",
+          "selector": "[role=\"dialog\"] [data-value=\"sunny\"]"
+        },
+        {
+          "type": "click",
+          "selector": "[role=\"dialog\"] [data-value=\"real\"]"
+        },
+        {
+          "type": "click",
+          "selector": "[role=\"dialog\"] button[data-dialog-close]"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "button[aria-label^=\"Settings:\"][aria-label*=\"Real map\"]"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "div:not(.invisible) > .street-map",
+          "timeoutMs": 30000
+        },
+        {
+          "type": "delay",
+          "milliseconds": 500
+        },
+        {
+          "type": "delay",
+          "milliseconds": 2500
         }
       ]
     },
@@ -276,8 +355,8 @@
       "path": "/app/play/bus-driver",
       "filename": "cubby-24-bus-driver.webp",
       "projectFilename": "bus-driver.webp",
-      "enabledByDefault": true,
-      "preparation": "Opens the Toy Town buses. Do not start a trip.",
+      "enabledByDefault": false,
+      "preparation": "Opens bus 7 from Orchard. Do not start a trip.",
       "actions": [
         {
           "type": "wait-for-selector",
@@ -295,12 +374,42 @@
         },
         {
           "type": "click",
-          "selector": "[role=\"radio\"]",
-          "text": "Toy Town"
+          "selector": "button[aria-label=\"Settings\"]"
         },
         {
           "type": "wait-for-selector",
-          "selector": "[aria-label=\"Toy Town bus\"]"
+          "selector": "[role=\"dialog\"] [data-value=\"sunny\"]"
+        },
+        {
+          "type": "click",
+          "selector": "[role=\"dialog\"] [data-value=\"sunny\"]"
+        },
+        {
+          "type": "click",
+          "selector": "[role=\"dialog\"] button[data-dialog-close]"
+        },
+        {
+          "type": "delay",
+          "milliseconds": 500
+        },
+        {
+          "type": "click",
+          "selector": "[role=\"radio\"]",
+          "text": "Singapore"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "button[aria-label=\"Bus 7\"]",
+          "timeoutMs": 45000
+        },
+        {
+          "type": "click",
+          "selector": "button[aria-label=\"Bus 7\"]"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "section[aria-labelledby=\"pick-bus\"] button",
+          "text": "Go"
         }
       ]
     },
@@ -317,7 +426,8 @@
       "label": "Timeline",
       "path": "/app/timeline",
       "filename": "cubby-26-timeline.webp",
-      "enabledByDefault": false
+      "projectFilename": "timeline.webp",
+      "enabledByDefault": true
     },
     {
       "id": "calendar",
@@ -353,12 +463,12 @@
       "path": "/app/play/driver",
       "filename": "cubby-31-beep-driver-trip.webp",
       "projectFilename": "beep-driver-trip.webp",
-      "enabledByDefault": false,
-      "preparation": "Tap Go, accept a ride, then capture while the car is driving.",
+      "enabledByDefault": true,
+      "preparation": "Accepts the first ride and captures the drive to the pickup. Rides are random, so capture again for another road.",
       "actions": [
         {
           "type": "wait-for-selector",
-          "selector": "button[aria-label^=\"Settings:\"][aria-label*=\"Toy Town\"]"
+          "selector": "button[aria-label^=\"Settings:\"]"
         },
         {
           "type": "click",
@@ -368,7 +478,67 @@
         },
         {
           "type": "wait-for-selector",
-          "selector": "button[aria-label^=\"Settings:\"][aria-label*=\"Toy Town\"][aria-label*=\"1 phone\"]"
+          "selector": "button[aria-label^=\"Settings:\"][aria-label*=\"1 phone\"]"
+        },
+        {
+          "type": "click",
+          "selector": "button[aria-label^=\"Settings:\"]"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "[role=\"dialog\"] [data-value=\"sunny\"]"
+        },
+        {
+          "type": "click",
+          "selector": "[role=\"dialog\"] [data-value=\"sunny\"]"
+        },
+        {
+          "type": "click",
+          "selector": "[role=\"dialog\"] [data-value=\"real\"]"
+        },
+        {
+          "type": "click",
+          "selector": "[role=\"dialog\"] button[data-dialog-close]"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "button[aria-label^=\"Settings:\"][aria-label*=\"Real map\"]"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "div:not(.invisible) > .street-map",
+          "timeoutMs": 30000
+        },
+        {
+          "type": "delay",
+          "milliseconds": 500
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "button.size-20"
+        },
+        {
+          "type": "click",
+          "selector": "button.size-20"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "button.size-28",
+          "timeoutMs": 45000
+        },
+        {
+          "type": "click",
+          "selector": "button.size-28"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "span",
+          "text": "km/h",
+          "timeoutMs": 30000
+        },
+        {
+          "type": "delay",
+          "milliseconds": 5000
         }
       ]
     },
@@ -378,8 +548,8 @@
       "path": "/app/play/bus-driver",
       "filename": "cubby-32-bus-driver-cab.webp",
       "projectFilename": "bus-driver-cab.webp",
-      "enabledByDefault": false,
-      "preparation": "Tap Go to start the trip, then capture the cab. Only one bus drives at a time, so a new run may have to wait 2 minutes.",
+      "enabledByDefault": true,
+      "preparation": "Starts bus 7 from Orchard and shows the map. Only one bus drives at a time, so a new run may have to wait 2 minutes.",
       "actions": [
         {
           "type": "wait-for-selector",
@@ -397,12 +567,75 @@
         },
         {
           "type": "click",
-          "selector": "[role=\"radio\"]",
-          "text": "Toy Town"
+          "selector": "button[aria-label=\"Settings\"]"
         },
         {
           "type": "wait-for-selector",
-          "selector": "[aria-label=\"Toy Town bus\"]"
+          "selector": "[role=\"dialog\"] [data-value=\"sunny\"]"
+        },
+        {
+          "type": "click",
+          "selector": "[role=\"dialog\"] [data-value=\"sunny\"]"
+        },
+        {
+          "type": "click",
+          "selector": "[role=\"dialog\"] button[data-dialog-close]"
+        },
+        {
+          "type": "delay",
+          "milliseconds": 500
+        },
+        {
+          "type": "click",
+          "selector": "[role=\"radio\"]",
+          "text": "Singapore"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "button[aria-label=\"Bus 7\"]",
+          "timeoutMs": 45000
+        },
+        {
+          "type": "click",
+          "selector": "button[aria-label=\"Bus 7\"]"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "section[aria-labelledby=\"pick-bus\"] button",
+          "text": "Go"
+        },
+        {
+          "type": "click",
+          "selector": "section[aria-labelledby=\"pick-bus\"] button",
+          "text": "Go"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "button",
+          "text": "Start journey",
+          "timeoutMs": 20000
+        },
+        {
+          "type": "click",
+          "selector": "button",
+          "text": "Start journey"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "[aria-label=\"Show\"] [data-value=\"map\"]"
+        },
+        {
+          "type": "click",
+          "selector": "[aria-label=\"Show\"] [data-value=\"map\"]"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "[aria-label^=\"Map of bus\"] canvas",
+          "timeoutMs": 30000
+        },
+        {
+          "type": "delay",
+          "milliseconds": 5000
         }
       ]
     }

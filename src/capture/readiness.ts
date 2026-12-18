@@ -185,7 +185,7 @@ export async function prepareDocument(
       document.getElementById(id)?.remove();
       const style = document.createElement('style');
       style.id = id;
-      style.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}html{scroll-behavior:auto!important;scrollbar-width:none!important}::-webkit-scrollbar{width:0!important;height:0!important}';
+      style.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}:focus-visible{outline:none!important}html{scroll-behavior:auto!important;scrollbar-width:none!important}::-webkit-scrollbar{width:0!important;height:0!important}';
       document.head.append(style);
       const originalScroll = { x: scrollX, y: scrollY };
       if (!${sweepDocument}) return null;
