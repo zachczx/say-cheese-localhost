@@ -1,5 +1,6 @@
 import { abortError, runWithTimeout } from './async';
 import type { DebuggerSession } from './debugger';
+import { isUnloadPrompt } from './unload';
 
 interface NavigationResult {
   errorText?: string;
@@ -36,6 +37,12 @@ export async function navigateAndWait(
                 if (typeof loaderId === 'string') statusByLoader.set(loaderId, response.status);
                 if (response.url === url) statusForRequestedUrl = response.status;
               }
+            }
+            // The previous page may ask before it unloads, which would hold up this navigation.
+            if (isUnloadPrompt(event.method, event.params)) {
+              void session
+                .send('Page.handleJavaScriptDialog', { accept: true })
+                .catch(() => undefined);
             }
             if (event.method === 'Page.loadEventFired') resolve();
           });

@@ -29,11 +29,15 @@ not run an automated QA preflight.
 Shots frame themselves in both modes: `dashboard-recent` scrolls to Home's Quick log,
 `gym-workout` opens the latest workout, and `illness` opens the seeded Common cold episode. The
 case study shots need no other preparation, so batch mode can capture them unattended.
-`gym-exercise` still needs an exercise opened by hand.
+`gym-exercise` still needs an exercise opened by hand, and the last two shots need a game started.
 
 The game shots answer **One phone** when a game asks, then use Toy Town, because QA has no OneMap
-or LTA keys. They stop before a game starts. Don't book a ride, tap Go or start a trip while
-preparing one: a running game asks before the page closes, which can block the next shot. If you
+or LTA keys. Shots 21–24 stop before a game starts. For a game under way, tick
+`beep-driver-trip` and `bus-driver-cab` and keep **Prepare each shot manually** on: each opens at
+the start of its game, and you start it by hand. Batch mode would capture them before the game
+starts. A running game asks before its page closes, and Say Cheese accepts that prompt when it
+opens the next shot or closes the window. Cubby lets one bus drive at a time and can hold the last
+one for 2 minutes, so wait before capturing Bus Driver again. If you
 chose Two phones or the real map in this Chrome profile, change it back in the game first.
 
 Screen Timer is captured stopped on purpose. A started timer is shared with the household, so
@@ -44,7 +48,7 @@ directory. Do not point this profile at production-backed development.
 
 ## Desktop
 
-Select **Cubby desktop** for `3840 × 2160` images of Home, Tasks, Limits, Finance and Schedule. They
+Select **Cubby desktop** for `3840 × 2160` images of Home, Limits, Schedule, Growing Up, Feed and Play. They
 save to `Downloads/say-cheese-localhost/cubby-desktop/`. `dashboard-recent` is not included, because
 Quick log is only on mobile Home. Its manifest is `src/profiles/cubby-desktop/manifest.json`.
 
@@ -83,8 +87,10 @@ others start cleared.
 28. `household` — `/app/household`
 29. `track` — `/app/track`
 30. `apps` — `/app/all`
+31. `beep-driver-trip` — `/app/play/driver`, then start a ride
+32. `bus-driver-cab` — `/app/play/bus-driver`, then start a trip
 
-Files use the project-prefixed sequence `cubby-01-dashboard.webp` through `cubby-30-apps.webp`,
+Files use the project-prefixed sequence `cubby-01-dashboard.webp` through `cubby-32-bus-driver-cab.webp`,
 so their order and source stay clear outside the output folder. The case study stores them
 without the prefix, for example `dashboard.webp`, so rename them when copying them over.
 `dashboard-recent` keeps its ID and file name because the case study uses them, although Cubby

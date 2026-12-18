@@ -15,31 +15,38 @@
       "enabledByDefault": true
     },
     {
-      "id": "tasks",
-      "label": "Tasks",
-      "path": "/app/tasks",
-      "filename": "cubby-desktop-02-tasks.webp",
-      "enabledByDefault": true
-    },
-    {
       "id": "limits",
       "label": "Limits",
       "path": "/app/limits",
-      "filename": "cubby-desktop-03-limits.webp",
-      "enabledByDefault": true
-    },
-    {
-      "id": "finance",
-      "label": "Finance",
-      "path": "/app/finance",
-      "filename": "cubby-desktop-04-finance.webp",
+      "filename": "cubby-desktop-02-limits.webp",
       "enabledByDefault": true
     },
     {
       "id": "schedule",
       "label": "Schedule",
       "path": "/app/schedule",
-      "filename": "cubby-desktop-05-schedule.webp",
+      "filename": "cubby-desktop-03-schedule.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "growing-up",
+      "label": "Growing Up",
+      "path": "/app/growing-up",
+      "filename": "cubby-desktop-04-growing-up.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "feed",
+      "label": "Feed",
+      "path": "/app/journal/moments",
+      "filename": "cubby-desktop-05-feed.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "play",
+      "label": "Play",
+      "path": "/app/play",
+      "filename": "cubby-desktop-06-play.webp",
       "enabledByDefault": true
     }
   ]

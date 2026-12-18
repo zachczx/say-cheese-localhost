@@ -1,3 +1,5 @@
+import { leavePage } from './unload';
+
 /**
  * Capture windows outlive their controller if the controller tab closes mid-run:
  * the debugger stays attached and the window keeps its emulation. The job records
@@ -37,6 +39,7 @@ export async function forgetCaptureWindow(windowId: number): Promise<void> {
 }
 
 async function closeRecord(record: CaptureWindowRecord): Promise<void> {
+  await leavePage(record.tabId);
   await chrome.debugger.detach({ tabId: record.tabId }).catch(() => undefined);
   await chrome.windows.remove(record.windowId).catch(() => undefined);
   await forgetCaptureWindow(record.windowId);

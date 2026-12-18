@@ -31,6 +31,7 @@ import {
   waitForDownload,
   type ImageFormat,
 } from './screenshot';
+import { leavePage } from './unload';
 import { normalizeLocalBaseUrl } from './url';
 import { applyPageZoom } from './zoom';
 
@@ -324,6 +325,7 @@ async function releaseResources(resources: JobResources, retainWindow: boolean):
   await resources.interceptor?.stop().catch(() => undefined);
   const { session, windowId } = resources;
   if (session?.attached) {
+    if (!retainWindow && session.target.tabId !== undefined) await leavePage(session.target.tabId);
     await session.send('Network.setBypassServiceWorker', { bypass: false }).catch(() => undefined);
     await clearEmulation(session);
     await session.detach().catch(() => undefined);

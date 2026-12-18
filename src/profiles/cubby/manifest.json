@@ -322,6 +322,63 @@
       "path": "/app/all",
       "filename": "cubby-30-apps.webp",
       "enabledByDefault": false
+    },
+    {
+      "id": "beep-driver-trip",
+      "label": "Beep Driver trip",
+      "path": "/app/play/driver",
+      "filename": "cubby-31-beep-driver-trip.webp",
+      "enabledByDefault": false,
+      "preparation": "Tap Go, accept a ride, then capture while the car is driving.",
+      "actions": [
+        {
+          "type": "wait-for-selector",
+          "selector": "button[aria-label^=\"Settings:\"][aria-label*=\"Toy Town\"]"
+        },
+        {
+          "type": "click",
+          "selector": "section[aria-label=\"Driver\"] button span",
+          "text": "One phone",
+          "optional": true
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "button[aria-label^=\"Settings:\"][aria-label*=\"Toy Town\"][aria-label*=\"1 phone\"]"
+        }
+      ]
+    },
+    {
+      "id": "bus-driver-cab",
+      "label": "Bus Driver cab",
+      "path": "/app/play/bus-driver",
+      "filename": "cubby-32-bus-driver-cab.webp",
+      "enabledByDefault": false,
+      "preparation": "Tap Go to start the trip, then capture the cab. Only one bus drives at a time, so a new run may have to wait 2 minutes.",
+      "actions": [
+        {
+          "type": "wait-for-selector",
+          "selector": "#pick-bus, button.surface-padded"
+        },
+        {
+          "type": "click",
+          "selector": "button.surface-padded span",
+          "text": "One phone",
+          "optional": true
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "#pick-bus"
+        },
+        {
+          "type": "click",
+          "selector": "[role=\"radio\"]",
+          "text": "Toy Town"
+        },
+        {
+          "type": "wait-for-selector",
+          "selector": "[aria-label=\"Toy Town bus\"]"
+        }
+      ]
     }
   ]
 }

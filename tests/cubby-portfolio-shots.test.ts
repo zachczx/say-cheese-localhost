@@ -34,7 +34,16 @@ const caseStudyShots = [
   'bus-driver',
 ];
 
-const appCoverageShots = ['gym-exercise', 'timeline', 'calendar', 'household', 'track', 'apps'];
+const appCoverageShots = [
+  'gym-exercise',
+  'timeline',
+  'calendar',
+  'household',
+  'track',
+  'apps',
+  'beep-driver-trip',
+  'bus-driver-cab',
+];
 
 const shotOrder = [...caseStudyShots, ...appCoverageShots];
 
@@ -77,10 +86,11 @@ describe('Cubby shot curation', () => {
     expect(desktop.outputDirectory).toBe('say-cheese-localhost/cubby-desktop');
     expect(desktop.shots.map((shot) => shot.id)).toEqual([
       'dashboard',
-      'tasks',
       'limits',
-      'finance',
       'schedule',
+      'growing-up',
+      'feed',
+      'play',
     ]);
   });
 
