@@ -151,6 +151,10 @@ Enable **Capture full page** to sweep lazy content, restore the prepared scroll 
 Under **Advanced**, **Render beyond the viewport** lays the page out at its full height while
 capturing the current view. Try it if content is clipped. Fixed top and bottom bars may move.
 
+Under **Crop**, trim any edge of every image by pixels (`120`) or a percentage (`10%`), for example
+to remove a sidebar. A shot can set its own `crop` in its profile, which is used instead. See
+[`docs/profiles.md`](docs/profiles.md#crop).
+
 Under **Viewport**, **Also capture at** adds more viewports to the run. Each shot is then
 captured once per viewport, and each viewport saves into its own folder named by its preset,
 for example `Downloads/say-cheese-localhost/cubby/desktop/`. With only one viewport selected,

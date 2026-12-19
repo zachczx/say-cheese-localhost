@@ -72,6 +72,26 @@ describe('validateProfile', () => {
     );
   });
 
+  it('accepts pixel and percentage crops and rejects ones that cannot work', () => {
+    const errorsFor = (crop: unknown) => {
+      const candidate = profile();
+      candidate.shots[0]!.capture = { mode: 'viewport', crop: crop as never };
+      return validateProfile(candidate, VIEWPORTS);
+    };
+    expect(errorsFor({ left: 240, bottom: '12.5%' })).toEqual([]);
+    expect(errorsFor({})).toEqual([]);
+    for (const value of [-1, '10', '100%', 'wide', null]) {
+      expect(errorsFor({ left: value })).toEqual([
+        'Shot "home" crop "left" must be pixels such as 120, or a percentage such as "10%".',
+      ]);
+    }
+    expect(errorsFor({ x: 10 })).toEqual(['Shot "home" crop has unknown edge "x".']);
+    expect(errorsFor([])).toHaveLength(1);
+    expect(errorsFor({ left: '60%', right: '40%' })).toEqual([
+      'Shot "home" crop left and right leave no width.',
+    ]);
+  });
+
   it('accepts IANA timezones and rejects unknown ones', () => {
     expect(validateProfile(profile({ timezone: 'America/New_York' }), VIEWPORTS)).toEqual([]);
     expect(validateProfile(profile({ timezone: 'Nowhere/City' }), VIEWPORTS)).toEqual([

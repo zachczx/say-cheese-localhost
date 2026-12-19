@@ -34,7 +34,7 @@ and name the manifest. `src/profiles/demo/manifest.json` is a small working exam
 | `preparation`      | No       | Hint shown while the user prepares the shot manually.                                                                                           |
 | `ready`            | No       | Conditions to wait for before the actions: `selector` or `url` (with `*` wildcards).                                                            |
 | `actions`          | No       | Ordered steps that frame the shot: `wait-for-selector`, `click`, `select-index`, `scroll-to`, `wait-for-url`, `delay`. See [Actions](#actions). |
-| `capture`          | No       | `mode` of `viewport`, `full-page`, or `element` (with `selector`), and `captureBeyondViewport`.                                                 |
+| `capture`          | No       | `mode` of `viewport`, `full-page`, or `element` (with `selector`), `captureBeyondViewport`, and `crop`. See [Crop](#crop).                      |
 | `settleMs`         | No       | Batch mode only. Extra delay before capturing.                                                                                                  |
 
 Profiles cannot run arbitrary JavaScript. Actions are limited to the declarative list above.
@@ -68,6 +68,25 @@ the page is too short to bring the element to the top, the capture goes ahead wi
   { "type": "scroll-to", "text": "Ready to use" }
 ]
 ```
+
+## Crop
+
+`crop` inside `capture` trims the image from any of `top`, `right`, `bottom` and `left`. Each value
+is a number of pixels or a percentage of the captured width or height, and edges left out are not
+trimmed. This removes a 240px sidebar and the bottom tenth:
+
+```json
+"capture": { "mode": "viewport", "crop": { "left": 240, "bottom": "10%" } }
+```
+
+- Pixels are viewport preset pixels, before the device scale factor: `240` trims 480 image pixels
+  at 2×. Browser zoom does not change them. Trims are rounded to whole pixels.
+- Cropping works with every `mode`. Percentages are of the element or full document in those modes.
+- The shot's `crop` replaces the one set under **Crop** in the controller; the two are not combined.
+  `"crop": {}` always keeps the whole image.
+- **Capture full page** in the controller also overrides `element` shots, and their crop then applies
+  to the whole document.
+- A crop that leaves nothing fails the shot.
 
 ## Timeouts
 

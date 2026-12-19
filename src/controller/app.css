@@ -650,6 +650,25 @@ input[type='url'] {
   padding-block: 4px;
 }
 
+.crop-edges {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 4px 10px 6px;
+}
+
+.crop-edges span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.crop-note {
+  padding-inline: 10px;
+}
+
 .compact-row strong {
   font-weight: 500;
 }

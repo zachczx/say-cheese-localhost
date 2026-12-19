@@ -109,6 +109,46 @@ export function savedPixels(controller: Page, x: number, y: number): Promise<Rgb
 }
 
 /**
+ * Share of the second saved image's pixels that differ from the first image's,
+ * read from an offset in image pixels.
+ */
+export async function cropMismatch(controller: Page, left: number, top: number): Promise<number> {
+  const images = await decodeDownloads(controller, (data) => Promise.resolve(data));
+  return controller.evaluate(
+    async ({ images, left, top }) => {
+      const [whole, part] = await Promise.all(
+        images.map(async (base64) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${base64}`;
+          await image.decode();
+          return image;
+        }),
+      );
+      const { naturalWidth: width, naturalHeight: height } = part!;
+      const read = (image: HTMLImageElement, x: number, y: number) => {
+        const canvas = new OffscreenCanvas(width, height);
+        const context = canvas.getContext('2d')!;
+        context.drawImage(image, -x, -y);
+        return context.getImageData(0, 0, width, height).data;
+      };
+      const expected = read(whole!, left, top);
+      const actual = read(part!, 0, 0);
+      let different = 0;
+      for (let index = 0; index < actual.length; index += 4) {
+        const delta = Math.max(
+          ...[0, 1, 2].map((channel) =>
+            Math.abs(actual[index + channel]! - expected[index + channel]!),
+          ),
+        );
+        if (delta > 8) different += 1;
+      }
+      return different / (width * height);
+    },
+    { images, left, top },
+  );
+}
+
+/**
  * The fixture's first card sits around CSS y 460–640 and is lighter (#fffdf8)
  * than the page background (#f3efe4). A partially painted capture repeats the
  * page's top band instead, so the card's pixels come back as background.

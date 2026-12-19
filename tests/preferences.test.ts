@@ -21,6 +21,7 @@ describe('preference normalization', () => {
       retainWindowAfterFailure: false,
       captureBeyondViewport: false,
       fullPageCapture: false,
+      crop: {},
       manualPreparation: true,
       pageZoomPercent: 100,
       colorScheme: 'system',
@@ -62,6 +63,7 @@ describe('preference normalization', () => {
         viewportId: 'watch',
         colorScheme: 'sepia' as never,
         imageFormat: 'gif' as never,
+        crop: { left: '120%' },
         pageZoomPercent: 9000,
         extraViewportIds: ['watch', 'laptop'],
       },
@@ -73,6 +75,7 @@ describe('preference normalization', () => {
       viewportId: 'phone',
       colorScheme: 'system',
       imageFormat: 'webp',
+      crop: {},
       pageZoomPercent: 100,
       extraViewportIds: ['laptop'],
     });

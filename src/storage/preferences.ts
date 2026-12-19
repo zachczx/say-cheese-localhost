@@ -1,3 +1,4 @@
+import { cropErrors, type Crop } from '../capture/crop';
 import type { ColorScheme } from '../capture/emulation';
 import type { ImageFormat } from '../capture/screenshot';
 import { normalizePageZoomPercent } from '../capture/zoom';
@@ -17,6 +18,8 @@ export interface Preferences {
   retainWindowAfterFailure: boolean;
   captureBeyondViewport: boolean;
   fullPageCapture: boolean;
+  /** Trimmed from every shot that does not set its own crop. */
+  crop: Crop;
   manualPreparation: boolean;
   colorScheme: ColorScheme;
   imageFormat: ImageFormat;
@@ -63,6 +66,7 @@ export function normalizePreferences(
     retainWindowAfterFailure: stored.retainWindowAfterFailure ?? false,
     captureBeyondViewport: stored.captureBeyondViewport ?? false,
     fullPageCapture: stored.fullPageCapture ?? false,
+    crop: cropErrors(stored.crop).length === 0 ? { ...stored.crop } : {},
     manualPreparation: stored.manualPreparation ?? true,
     pageZoomPercent: normalizePageZoomPercent(stored.pageZoomPercent),
     colorScheme:
