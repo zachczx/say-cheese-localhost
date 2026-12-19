@@ -1,3 +1,4 @@
+import { cropErrors, type Crop } from '../capture/crop';
 import { isValidTimezone } from '../capture/emulation';
 
 export type CaptureMode = 'viewport' | 'full-page' | 'element';
@@ -49,6 +50,8 @@ export interface Shot {
     mode: CaptureMode;
     selector?: string;
     captureBeyondViewport?: boolean;
+    /** Trims the image. Replaces the run's crop; an empty object keeps the whole image. */
+    crop?: Crop;
   };
   settleMs?: number;
 }
@@ -234,6 +237,9 @@ export function validateProfile(
       typeof shot.capture.captureBeyondViewport !== 'boolean'
     ) {
       errors.push(`Shot "${shot.id}" captureBeyondViewport must be a boolean.`);
+    }
+    if (shot.capture?.crop !== undefined) {
+      errors.push(...cropErrors(shot.capture.crop).map((error) => `Shot "${shot.id}" ${error}`));
     }
     for (const action of shot.actions ?? []) {
       if ('timeoutMs' in action && !isOptionalPositive(action.timeoutMs)) {

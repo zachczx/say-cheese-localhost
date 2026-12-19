@@ -24,6 +24,7 @@ import {
   waitForReadyConditions,
 } from './readiness';
 import { RequestReplacementInterceptor } from './requests';
+import type { Crop } from './crop';
 import {
   captureShot,
   downloadScreenshot,
@@ -70,6 +71,8 @@ export interface CaptureJobOptions {
   retainWindowAfterFailure: boolean;
   captureBeyondViewport?: boolean;
   fullPage?: boolean;
+  /** Trims every shot that does not set its own crop. */
+  crop?: Crop;
   pageZoomPercent?: number;
   /** Optional folder beneath the profile's output directory, such as a run timestamp. */
   outputSubdirectory?: string;
@@ -561,6 +564,7 @@ async function captureAttempt(
       captureBeyondViewport: options.captureBeyondViewport,
       fullPage: options.fullPage,
       format: options.format,
+      crop: options.crop,
     });
     if (preparedScroll) {
       await restoreDocumentScroll(session, preparedScroll);

@@ -7,6 +7,14 @@
     type CaptureJobResult,
     type ShotStatus,
   } from '../capture/job';
+  import {
+    CROP_EDGES,
+    cropErrors,
+    hasCrop,
+    parseCropValue,
+    type Crop,
+    type CropEdge,
+  } from '../capture/crop';
   import { DEFAULT_TIMEZONE, type ColorScheme } from '../capture/emulation';
   import { outputFilename, type ImageFormat } from '../capture/screenshot';
   import { runFolderName } from '../storage/run-folder';
@@ -88,6 +96,11 @@
   let retainWindow = $state(false);
   let captureBeyondViewport = $state(false);
   let fullPageCapture = $state(false);
+  let crop = $state.raw<Crop>({});
+  let cropInputs = $state(cropInputsFrom({}));
+  let cropInvalidEdges = $state<CropEdge[]>([]);
+  let cropError = $state('');
+  let cropOpen = $state(false);
   let selectedIds = $state(defaultShotIds(initialProfile));
   let shotStates = $state<Record<string, ShotState>>(createShotStates(initialProfile));
   let preferences: Preferences | undefined;
@@ -257,6 +270,11 @@
     retainWindow = loadedPreferences.retainWindowAfterFailure;
     captureBeyondViewport = loadedPreferences.captureBeyondViewport;
     fullPageCapture = loadedPreferences.fullPageCapture;
+    crop = loadedPreferences.crop;
+    cropInputs = cropInputsFrom(crop);
+    cropInvalidEdges = [];
+    cropError = '';
+    cropOpen = hasCrop(crop);
     manual = loadedPreferences.manualPreparation;
     pageZoomPercent = loadedPreferences.pageZoomPercent;
     pageZoomInput = String(loadedPreferences.pageZoomPercent);
@@ -489,6 +507,13 @@
     void persist();
   }
 
+  function updateCrop(edge: CropEdge, value: string): void {
+    cropInputs[edge] = value;
+    if (!validateCrop(false) || !preferences) return;
+    preferences.crop = crop;
+    void persist();
+  }
+
   function toggleShot(shotId: string, checked: boolean): void {
     const next = checked
       ? selectedIds.includes(shotId)
@@ -575,7 +600,13 @@
   }
 
   async function startCapture(chosenShots: Shot[]): Promise<void> {
-    if (running || chosenShots.length === 0 || !validateBaseUrl(true) || !validatePageZoom(true))
+    if (
+      running ||
+      chosenShots.length === 0 ||
+      !validateBaseUrl(true) ||
+      !validatePageZoom(true) ||
+      !validateCrop(true)
+    )
       return;
     const shots = chosenShots.map((shot) => withSavedFraming(shot, framings[shot.id]));
     lastRunShotIds = shots.map((shot) => shot.id);
@@ -640,6 +671,7 @@
           outputSubdirectory: subdirectory || undefined,
           captureBeyondViewport,
           fullPage: fullPageCapture,
+          crop,
           pageZoomPercent,
           colorScheme,
           format: imageFormat,
@@ -802,6 +834,42 @@
     return true;
   }
 
+  function cropInputsFrom(value: Crop): Record<CropEdge, string> {
+    const text = (edge: CropEdge) => String(value[edge] ?? '');
+    return {
+      top: text('top'),
+      right: text('right'),
+      bottom: text('bottom'),
+      left: text('left'),
+    };
+  }
+
+  function validateCrop(showMessage: boolean): boolean {
+    const next: Crop = {};
+    const unreadable: CropEdge[] = [];
+    for (const edge of CROP_EDGES) {
+      if (!cropInputs[edge].trim()) continue;
+      const value = parseCropValue(cropInputs[edge]);
+      if (value === null) unreadable.push(edge);
+      else next[edge] = value;
+    }
+    let error = '';
+    if (unreadable.length > 0) {
+      error = 'Enter pixels such as 120, or a percentage below 100 such as 10%.';
+    } else if (cropErrors(next).length > 0) {
+      error = 'Opposite edges must add up to less than 100%.';
+    }
+    cropInvalidEdges = error && unreadable.length === 0 ? [...CROP_EDGES] : unreadable;
+    cropError = showMessage ? error : '';
+    if (error) {
+      // An error inside closed options would leave the capture button looking broken.
+      if (showMessage) cropOpen = true;
+      return false;
+    }
+    crop = next;
+    return true;
+  }
+
   function selectedShots(): Shot[] {
     return profile.shots.filter((shot) => selectedIds.includes(shot.id));
   }
@@ -882,6 +950,7 @@
           [...shotIds],
         ]),
       ),
+      crop: { ...source.crop },
       framings: Object.fromEntries(
         Object.entries(source.framings).map(([profileKey, shots]) => [profileKey, { ...shots }]),
       ),
@@ -1040,6 +1109,7 @@
               {viewport.width * viewport.deviceScaleFactor} × {viewport.height *
                 viewport.deviceScaleFactor} output at {viewport.deviceScaleFactor}× DPR.
             {/if}
+            {#if hasCrop(crop)}Cropping then trims this.{/if}
           </p>
           <details class="advanced-options" open={extraViewportIds.length > 0}>
             <summary>
@@ -1158,6 +1228,34 @@
             </small>
           </span>
         </label>
+        <details class="advanced-options" bind:open={cropOpen}>
+          <summary>Crop{hasCrop(crop) ? ' (on)' : ''}</summary>
+          <div class="crop-edges" role="group" aria-label="Crop" aria-describedby="crop-help">
+            {#each CROP_EDGES as edge (edge)}
+              <label>
+                <span>{edge}</span>
+                <input
+                  class="input input-bordered input-sm w-full"
+                  type="text"
+                  placeholder="0"
+                  autocomplete="off"
+                  value={cropInputs[edge]}
+                  disabled={!ready || running}
+                  aria-label={`Crop ${edge}`}
+                  aria-invalid={cropInvalidEdges.includes(edge) ? 'true' : undefined}
+                  aria-describedby="crop-error"
+                  oninput={(event) => updateCrop(edge, event.currentTarget.value)}
+                  onblur={() => validateCrop(true)}
+                />
+              </label>
+            {/each}
+          </div>
+          <p class="field-help crop-note" id="crop-help">
+            Trims each edge by pixels (120) or a percentage (10%). Pixels are viewport pixels,
+            before DPR. A shot's own crop in its profile is used instead.
+          </p>
+          <p class="field-error crop-note" id="crop-error" aria-live="polite">{cropError}</p>
+        </details>
         <details class="advanced-options" open={captureBeyondViewport}>
           <summary>Advanced</summary>
           <label class="check-row">

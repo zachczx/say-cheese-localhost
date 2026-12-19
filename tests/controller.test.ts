@@ -608,6 +608,34 @@ describe('controller', () => {
     expect(runCaptureJobMock).not.toHaveBeenCalled();
   });
 
+  it('passes and persists a crop, and blocks one it cannot read', async () => {
+    runCaptureJobMock.mockResolvedValue({
+      completed: 2,
+      failures: [],
+      stopped: false,
+      windowRetained: false,
+    });
+    render(App);
+    const left = (await screen.findByLabelText('Crop left')) as HTMLInputElement;
+    await screen.findByRole('button', { name: 'Open 2 shots' });
+    await fireEvent.input(left, { target: { value: 'wide' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Open 2 shots' }));
+    expect(screen.getByText(/Enter pixels such as 120/)).toBeTruthy();
+    expect(left.closest('details')!.open).toBe(true);
+    expect(left.getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByLabelText('Crop right').getAttribute('aria-invalid')).toBeNull();
+    expect(runCaptureJobMock).not.toHaveBeenCalled();
+
+    await fireEvent.input(left, { target: { value: '120px' } });
+    await fireEvent.input(screen.getByLabelText('Crop bottom'), { target: { value: '10%' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Open 2 shots' }));
+    const crop = { left: 120, bottom: '10%' };
+    expect(runCaptureJobMock.mock.calls[0]?.[0].crop).toEqual(crop);
+    expect(storageSetMock).toHaveBeenLastCalledWith({
+      'say-cheese-localhost.preferences.v1': expect.objectContaining({ crop }),
+    });
+  });
+
   it('ignores saved selections for shots the profile no longer has', async () => {
     storageGetMock.mockResolvedValueOnce({
       'say-cheese-localhost.preferences.v1': {

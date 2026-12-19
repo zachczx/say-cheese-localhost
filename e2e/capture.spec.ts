@@ -4,6 +4,7 @@ import type { BrowserContext, Page } from '@playwright/test';
 
 import { FIXTURE_ORIGIN } from '../playwright.config';
 import {
+  cropMismatch,
   expect,
   FIXTURE_CARD_POINT,
   isCardWhite,
@@ -67,6 +68,158 @@ test('full-page capture keeps viewport width and grows with the document', async
   expect(image?.height).toBeGreaterThanOrEqual(Math.floor(932 * 1.5 * 3));
   const [card] = await savedPixels(controller, cardX, cardY);
   expect(isCardWhite(card!)).toBe(true);
+});
+
+const phone = { id: 'phone', width: 430, height: 932, dpr: 3 };
+const desktop = { id: 'desktop', width: 1440, height: 1000, dpr: 1 };
+
+// Mobile emulation ignores browser zoom, so only a desktop preset exercises it.
+for (const { name, preset, zoom = '100', beyond = false, overflow = false } of [
+  { name: 'on a phone', preset: phone },
+  { name: 'on a phone page wider than the screen', preset: phone, overflow: true },
+  { name: 'on a desktop', preset: desktop },
+  { name: 'on a desktop at 110% zoom', preset: desktop, zoom: '110' },
+  { name: 'on a desktop at 200% zoom', preset: desktop, zoom: '200' },
+  {
+    name: 'rendering beyond the viewport on a desktop at 200% zoom',
+    preset: desktop,
+    zoom: '200',
+    beyond: true,
+  },
+]) {
+  test(`a crop is the same region of the scrolled view ${name}`, async ({
+    context,
+    controller,
+  }) => {
+    await controller.locator('#viewport').selectOption(preset.id);
+    await controller.getByLabel('Image format').selectOption('png');
+    await controller.getByLabel('Browser zoom (%)').fill(zoom);
+    await controller.getByRole('checkbox', { name: 'Select Fixture overview' }).uncheck();
+    const capture = async (saved: number) => {
+      await controller.getByRole('button', { name: 'Open 1 shot' }).click();
+      const button = controller.getByRole('button', { name: 'Capture current view' });
+      await expect(button).toBeVisible({ timeout: 60_000 });
+      const page = context.pages().find((candidate) => candidate.url().includes('/fixture/'));
+      // Scrolled, so the crop has to follow the view and keep the fixed bar in place.
+      await page!.evaluate((overflow) => {
+        document.body.style.minHeight = '400vh';
+        if (overflow) {
+          const wide = document.createElement('div');
+          wide.style.cssText = 'width: 900px; height: 20px; background: teal';
+          document.body.prepend(wide);
+        }
+        scrollTo(0, 150);
+      }, overflow);
+      await button.click();
+      // The footer still reads “1 image saved” from the run before, so count files.
+      await expect
+        .poll(async () => (await savedImages(controller)).length, { timeout: 60_000 })
+        .toBe(saved);
+    };
+
+    await controller.getByRole('checkbox', { name: /Save each run in its own folder/ }).check();
+    await capture(1);
+    if (beyond) {
+      await controller.getByText('Advanced', { exact: true }).click();
+      await controller.getByRole('checkbox', { name: /Render beyond the viewport/ }).check();
+    }
+    await controller.getByText('Crop', { exact: true }).click();
+    await controller.getByLabel('Crop left').fill('30');
+    await controller.getByLabel('Crop top').fill('20');
+    await controller.getByLabel('Crop right').fill('10%');
+    await controller.getByLabel('Crop bottom').fill('50%');
+    await capture(2);
+
+    const { width, height, dpr } = preset;
+    const [whole, cropped] = await savedImages(controller);
+    expect(whole).toEqual({ width: width * dpr, height: height * dpr });
+    expect(cropped).toEqual({
+      width: (width * 0.9 - 30) * dpr,
+      height: (height * 0.5 - 20) * dpr,
+    });
+    expect(await cropMismatch(controller, 30 * dpr, 20 * dpr)).toBeLessThan(0.001);
+    // The same comparison a little off must fail, or the check above proves nothing.
+    expect(await cropMismatch(controller, 33 * dpr, 23 * dpr)).toBeGreaterThan(0.001);
+  });
+}
+
+test('a cropped element shot follows browser zoom', async ({ controller }) => {
+  await controller.getByLabel('Profile manifest file').setInputFiles({
+    name: 'zoomed.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        id: 'zoomed',
+        label: 'Zoomed',
+        defaultBaseUrl: FIXTURE_ORIGIN,
+        outputDirectory: 'say-cheese-localhost/zoomed',
+        defaultViewport: 'desktop',
+        shots: [
+          {
+            id: 'mark',
+            label: 'mark',
+            path: '/fixture/',
+            filename: 'mark.webp',
+            enabledByDefault: true,
+            // The whole bar, 1440 × 88 at 200%, less 40 from the left and 8 from the top.
+            capture: { mode: 'element', selector: '.bar', crop: { left: 40, top: 8 } },
+          },
+        ],
+      }),
+    ),
+  });
+  await expect(controller.getByText('Imported "Zoomed".')).toBeVisible();
+  await controller.getByLabel('Browser zoom (%)').fill('200');
+  await controller.getByRole('checkbox', { name: /Prepare each shot manually/ }).uncheck();
+  await controller.getByRole('button', { name: 'Capture 1 shot' }).click();
+  await expect(controller.locator(footer)).toContainText('1 image saved', { timeout: 90_000 });
+  expect(await savedImages(controller)).toEqual([{ width: 1400, height: 80 }]);
+});
+
+test('a profile crops element and full-page shots, in place of the run crop', async ({
+  controller,
+}) => {
+  const shot = (id: string, capture?: object) => ({
+    id,
+    label: id,
+    path: '/fixture/',
+    filename: `${id}.webp`,
+    enabledByDefault: true,
+    capture,
+  });
+  await controller.getByLabel('Profile manifest file').setInputFiles({
+    name: 'cropped.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        id: 'cropped',
+        label: 'Cropped',
+        defaultBaseUrl: FIXTURE_ORIGIN,
+        outputDirectory: 'say-cheese-localhost/cropped',
+        defaultViewport: 'desktop',
+        shots: [
+          // The fixture's bar is 1440 × 44, and its page is at least 1500 tall.
+          shot('element', { mode: 'element', selector: '.bar', crop: { left: '25%', top: 4 } }),
+          shot('page', { mode: 'full-page', crop: { right: 440 } }),
+          shot('whole', { mode: 'viewport', crop: {} }),
+          shot('run'),
+        ],
+      }),
+    ),
+  });
+  await expect(controller.getByText('Imported "Cropped".')).toBeVisible();
+  await controller.getByRole('checkbox', { name: /Prepare each shot manually/ }).uncheck();
+  await controller.getByText('Crop', { exact: true }).click();
+  await controller.getByLabel('Crop left').fill('240');
+  await controller.getByRole('button', { name: 'Capture 4 shots' }).click();
+
+  await expect(controller.locator(footer)).toContainText('4 images saved', { timeout: 90_000 });
+  const [element, page, whole, run] = await savedImages(controller);
+  expect(element).toEqual({ width: 1080, height: 40 });
+  expect(page?.width).toBe(1000);
+  expect(page?.height).toBeGreaterThanOrEqual(1500);
+  expect(whole).toEqual({ width: 1440, height: 1000 });
+  expect(run).toEqual({ width: 1200, height: 1000 });
 });
 
 test('manual preparation captures each shot and moves on by itself', async ({ controller }) => {

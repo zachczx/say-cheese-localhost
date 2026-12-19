@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { DebuggerSession } from '../src/capture/debugger';
 import { captureShot, downloadScreenshot, outputFilename } from '../src/capture/screenshot';
+import type { Crop } from '../src/capture/crop';
 import type { Shot } from '../src/profiles/schema';
 
 const shot: Shot = {
@@ -153,6 +154,7 @@ describe('captureShot', () => {
         if (method === 'Runtime.evaluate') {
           return { result: { value: { x: 20, y: 100, width: 350, height: 200 } } };
         }
+        if (method === 'Page.getLayoutMetrics') return { cssVisualViewport: { zoom: 1 } };
         if (method === 'Page.captureScreenshot') {
           return { data: 'element-data' };
         }
@@ -177,6 +179,7 @@ describe('captureShot', () => {
         if (method === 'Runtime.evaluate') {
           return { result: { value: { x: 20, y: 100, width: 350, height: 200 } } };
         }
+        if (method === 'Page.getLayoutMetrics') return { cssVisualViewport: { zoom: 1 } };
         if (method === 'Page.captureScreenshot') {
           return { data: 'element-data' };
         }
@@ -195,6 +198,88 @@ describe('captureShot', () => {
         clip: { x: 20, y: 100, width: 350, height: 200, scale: 1 },
       });
     });
+  });
+});
+
+describe('cropping', () => {
+  const capture = async (target: Shot, crop?: Crop, view = {}) => {
+    const send = vi.fn<(method: string, params: Record<string, unknown>) => Promise<unknown>>(
+      async (method) => {
+        if (method === 'Page.captureScreenshot') return { data: 'image-data' };
+        if (method === 'Page.getLayoutMetrics') {
+          return {
+            cssVisualViewport: {
+              pageX: 12,
+              pageY: 640,
+              clientWidth: 400,
+              clientHeight: 800,
+              scale: 1,
+              zoom: 1,
+              ...view,
+            },
+          };
+        }
+        // The scroll position, or an element's rectangle.
+        return { result: { value: { x: 12, y: 640, width: 400, height: 800 } } };
+      },
+    );
+    await captureShot({ send } as unknown as DebuggerSession, target, { crop });
+    const params = send.mock.calls.find(([method]) => method === 'Page.captureScreenshot')![1];
+    return { params, send };
+  };
+
+  it('measures the crop in preset pixels when the page is zoomed', async () => {
+    // A 400 × 800 preset at 200% shows 200 × 400 page pixels.
+    const { params } = await capture(
+      shot,
+      { left: 100, bottom: '50%' },
+      { zoom: 2, clientWidth: 200, clientHeight: 400 },
+    );
+    expect(params.clip).toEqual({ x: 124, y: 1280, width: 300, height: 400, scale: 1 });
+  });
+
+  it('measures the crop in preset pixels when a wide page is scaled to fit', async () => {
+    // A 400 × 800 preset showing an 800px-wide page at half size.
+    const { params } = await capture(
+      shot,
+      { left: 100, bottom: '50%' },
+      { scale: 0.5, clientWidth: 800, clientHeight: 1600 },
+    );
+    expect(params.clip).toEqual({ x: 212, y: 640, width: 600, height: 800, scale: 0.5 });
+  });
+
+  it('scales an element with browser zoom before cropping it', async () => {
+    const element = { ...shot, capture: { mode: 'element' as const, selector: '#card' } };
+    const { params } = await capture(element, { left: 100 }, { zoom: 2 });
+    expect(params.clip).toEqual({ x: 124, y: 1280, width: 700, height: 1600, scale: 1 });
+  });
+
+  it('trims pixels and percentages without moving the page', async () => {
+    const { params, send } = await capture(shot, { left: 100, right: '25%', bottom: '10%' });
+    expect(params).toMatchObject({
+      captureBeyondViewport: false,
+      clip: { x: 112, y: 640, width: 200, height: 720, scale: 1 },
+    });
+    expect(send).toHaveBeenLastCalledWith(
+      'Runtime.evaluate',
+      expect.objectContaining({ expression: 'window.scrollTo(12, 640)' }),
+    );
+  });
+
+  it("uses a shot's own crop instead of the run's, including an empty one", async () => {
+    const own = await capture(
+      { ...shot, capture: { mode: 'viewport', crop: { top: 50 } } },
+      { left: 100 },
+    );
+    expect(own.params.clip).toEqual({ x: 12, y: 690, width: 400, height: 750, scale: 1 });
+    const none = await capture({ ...shot, capture: { mode: 'viewport', crop: {} } }, { left: 100 });
+    expect(none.params).not.toHaveProperty('clip');
+  });
+
+  it('fails when nothing would be left', async () => {
+    await expect(capture(shot, { left: 300, right: '50%' })).rejects.toThrow(
+      'The crop leaves nothing of the 400 × 800 capture.',
+    );
   });
 });
 
