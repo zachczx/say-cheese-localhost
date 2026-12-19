@@ -43,7 +43,7 @@ yet. The rest start cleared.
 
 1. `home` — `/` — case study
 2. `terms-directory` — `/terms/browse/C` — case study
-3. `terms-search-dc` — `/terms?q=DC` — case study
+3. `terms-search-dc` — `/terms?q=DC&warning=disable` — case study
 4. `newbie-overview` — `/newbie` — case study
 5. `newbie-starter-terms` — `/newbie`, scrolled to the ten starter terms — case study
 6. `newbie-attending-a-meeting` — `/newbie?category=attending-a-meeting`, scrolled to its terms — case study
@@ -70,6 +70,9 @@ site's repository. It copies each image under the site's name, for example `home
 
 A direct link to `/terms?q=DC` is not counted as a search, so `terms-search-dc` records nothing
 even when a database is connected.
+
+`warning=disable` hides Lingo's notice that search is running in fallback mode. It only works on
+Lingo's development server.
 
 `tests/lingo-portfolio-shots.test.ts` fails if the manifest drifts from this list.
 

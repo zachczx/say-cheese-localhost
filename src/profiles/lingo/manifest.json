@@ -27,7 +27,7 @@
     {
       "id": "terms-search-dc",
       "label": "Search for DC",
-      "path": "/terms?q=DC",
+      "path": "/terms?q=DC&warning=disable",
       "filename": "lingo-03-terms-search-dc.webp",
       "projectFilename": "terms-search-dc.webp",
       "enabledByDefault": true,
