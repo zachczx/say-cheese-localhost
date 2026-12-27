@@ -24,6 +24,7 @@ describe('bundled profile loading', () => {
       'cubby',
       'cubby-desktop',
       'lingo',
+      'btonomics',
     ]);
   });
 

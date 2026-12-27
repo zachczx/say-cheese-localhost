@@ -1,0 +1,232 @@
+{
+  "id": "btonomics",
+  "label": "BTOnomics",
+  "order": 30,
+  "defaultBaseUrl": "http://localhost:4322",
+  "baseUrlHint": "BTOnomics: run pnpm build, then pnpm preview --port 4322. The dev server shows its toolbar and has no search.",
+  "outputDirectory": "say-cheese-localhost/btonomics",
+  "defaultViewport": "desktop-4k",
+  "shots": [
+    {
+      "id": "home",
+      "label": "Home",
+      "path": "/",
+      "filename": "btonomics-01-home.webp",
+      "projectFilename": "main.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "home-guides",
+      "label": "Home: guides",
+      "path": "/",
+      "filename": "btonomics-02-home-guides.webp",
+      "projectFilename": "home-guides.webp",
+      "enabledByDefault": true,
+      "preparation": "Opens scrolled to the renovation steps.",
+      "actions": [
+        {
+          "type": "wait-for-selector",
+          "selector": "#guides"
+        },
+        {
+          "type": "scroll-to",
+          "selector": "#guides",
+          "topOffset": 0
+        }
+      ]
+    },
+    {
+      "id": "home-verdicts",
+      "label": "Home: verdicts",
+      "path": "/",
+      "filename": "btonomics-03-home-verdicts.webp",
+      "projectFilename": "home-verdicts.webp",
+      "enabledByDefault": true,
+      "preparation": "Opens scrolled to the verdicts under the track lights.",
+      "actions": [
+        {
+          "type": "wait-for-selector",
+          "selector": "section.on-walnut"
+        },
+        {
+          "type": "scroll-to",
+          "selector": "section.on-walnut",
+          "topOffset": 0
+        }
+      ]
+    },
+    {
+      "id": "home-latest",
+      "label": "Home: latest posts",
+      "path": "/",
+      "filename": "btonomics-04-home-latest.webp",
+      "projectFilename": "home-latest.webp",
+      "enabledByDefault": true,
+      "preparation": "Opens scrolled to Still living in it.",
+      "actions": [
+        {
+          "type": "wait-for-selector",
+          "selector": "section.on-walnut + section"
+        },
+        {
+          "type": "scroll-to",
+          "selector": "section.on-walnut + section",
+          "topOffset": 0
+        }
+      ]
+    },
+    {
+      "id": "home-categories",
+      "label": "Home: categories and footer",
+      "path": "/",
+      "filename": "btonomics-05-home-categories.webp",
+      "projectFilename": "home-categories.webp",
+      "enabledByDefault": true,
+      "preparation": "Opens at the end of the page, with the categories above the footer.",
+      "actions": [
+        {
+          "type": "wait-for-selector",
+          "selector": "section.on-walnut + section + section"
+        },
+        {
+          "type": "scroll-to",
+          "selector": "section.on-walnut + section + section",
+          "topOffset": 360
+        }
+      ]
+    },
+    {
+      "id": "guides",
+      "label": "Guides",
+      "path": "/guides",
+      "filename": "btonomics-06-guides.webp",
+      "projectFilename": "guides.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "guides-all",
+      "label": "Guides: every guide",
+      "path": "/guides",
+      "filename": "btonomics-07-guides-all.webp",
+      "projectFilename": "guides-all.webp",
+      "enabledByDefault": true,
+      "preparation": "Opens scrolled to Every guide.",
+      "actions": [
+        {
+          "type": "wait-for-selector",
+          "selector": "section.on-eclipse + section.on-plaster"
+        },
+        {
+          "type": "scroll-to",
+          "selector": "section.on-eclipse + section.on-plaster",
+          "topOffset": 0
+        }
+      ]
+    },
+    {
+      "id": "verdicts",
+      "label": "Verdicts",
+      "path": "/verdicts",
+      "filename": "btonomics-08-verdicts.webp",
+      "projectFilename": "verdicts.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "verdicts-cards",
+      "label": "Verdicts: rated cards",
+      "path": "/verdicts",
+      "filename": "btonomics-09-verdicts-cards.webp",
+      "projectFilename": "verdicts-cards.webp",
+      "enabledByDefault": true,
+      "preparation": "Opens scrolled to the filters and the highest-rated verdicts.",
+      "actions": [
+        {
+          "type": "wait-for-selector",
+          "selector": "section.on-eclipse"
+        },
+        {
+          "type": "scroll-to",
+          "selector": "section.on-eclipse",
+          "topOffset": 0
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "label": "Review: Nippon Paint",
+      "path": "/renovation/getting-nippon-paint-repaint-moldy-home",
+      "filename": "btonomics-10-review.webp",
+      "projectFilename": "review.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "review-verdict",
+      "label": "Review: the verdict panel",
+      "path": "/renovation/getting-nippon-paint-repaint-moldy-home",
+      "filename": "btonomics-11-review-verdict.webp",
+      "projectFilename": "review-verdict.webp",
+      "enabledByDefault": true,
+      "preparation": "Opens scrolled to the verdict panel.",
+      "actions": [
+        {
+          "type": "wait-for-selector",
+          "selector": "aside[aria-label=\"The verdict\"]"
+        },
+        {
+          "type": "scroll-to",
+          "selector": "aside[aria-label=\"The verdict\"]",
+          "topOffset": 32
+        }
+      ]
+    },
+    {
+      "id": "guide-post",
+      "label": "Guide: multi-tone painting",
+      "path": "/renovation/multi-tone-painting-works-for-greater-contrast",
+      "filename": "btonomics-12-guide-post.webp",
+      "projectFilename": "guide-post.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "all-posts",
+      "label": "All posts by topic",
+      "path": "/blog",
+      "filename": "btonomics-13-all-posts.webp",
+      "projectFilename": "topics.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "category",
+      "label": "Category: Renovation",
+      "path": "/renovation",
+      "filename": "btonomics-14-category.webp",
+      "projectFilename": "category.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "tag",
+      "label": "Tag: Taobao",
+      "path": "/tag/Taobao",
+      "filename": "btonomics-15-tag.webp",
+      "projectFilename": "tag.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "about",
+      "label": "About us",
+      "path": "/about-us",
+      "filename": "btonomics-16-about.webp",
+      "projectFilename": "about.webp",
+      "enabledByDefault": true
+    },
+    {
+      "id": "search",
+      "label": "Search",
+      "path": "/search",
+      "filename": "btonomics-17-search.webp",
+      "projectFilename": "search.webp",
+      "enabledByDefault": false,
+      "preparation": "Type a search first, for example taobao, and wait for the results."
+    }
+  ]
+}

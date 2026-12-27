@@ -6,9 +6,10 @@ The controller is a client-only Svelte application built directly with Vite. The
 worker, capture engine, profiles, storage, and fixture remain framework-independent TypeScript
 or HTML; the extension does not use SvelteKit or client-side routing.
 
-Three profiles ship today: the local fixture demo, Cubby, and Cubby desktop. The capture tool never starts an
-application or seeds its database. Cubby's QA setup and shot list live in
-[`src/profiles/cubby/README.md`](src/profiles/cubby/README.md).
+Five profiles ship today: the local fixture demo, Cubby, Cubby desktop, Lingo, and BTOnomics. The
+capture tool never starts an application or seeds its database. Setup and shot lists live beside
+the manifests, for [Cubby](src/profiles/cubby/README.md), [Lingo](src/profiles/lingo/README.md)
+and [BTOnomics](src/profiles/btonomics/README.md).
 
 ## Requirements
 
