@@ -141,6 +141,7 @@ describe('profile import', () => {
       'cubby',
       'cubby-desktop',
       'lingo',
+      'btonomics',
       'notes',
     ]);
   });

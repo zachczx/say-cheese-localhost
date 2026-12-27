@@ -28,7 +28,7 @@ Say Cheese Localhost is a focused capture controller for local applications: pro
 - The target application is started separately by the user; the extension never starts local processes.
 - A dedicated Chrome window runs captures sequentially so controller state remains visible.
 - Output is downloaded beneath `Downloads/say-cheese-localhost/<profile>/` for deliberate human review.
-- Cubby is the first integration, with Lingo, BTOnomics, Apptitude, and other applications intended to be added through profiles later.
+- Cubby is the first integration. Lingo and BTOnomics have profiles too, with Apptitude and other applications intended to be added later.
 
 ## Capabilities and Constraints
 
